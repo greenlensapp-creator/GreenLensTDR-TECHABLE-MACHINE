@@ -14,7 +14,7 @@ import {
   updateProfile as firebaseUpdateProfile
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, deleteDoc, collection, getDocs } from 'firebase/firestore';
-import { auth, googleProvider, db } from './firebase';
+import { auth, googleProvider, db, persistenceReady } from './firebase';
 import { UserProfile, LanguageCode, ThemeMode } from '../types';
 import { saveUserProfile, clearAllLocalUserData } from './storageService';
 import { applyTheme } from './themeManager';
@@ -75,7 +75,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       try {
         if (user) {
-          setCurrentUser(user);
           // Cargar datos extendidos desde Firestore en users/{uid}
           const userDocRef = doc(db, 'users', user.uid);
           const docSnap = await getDoc(userDocRef);
@@ -109,6 +108,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 ? 'google'
                 : 'password') as 'google' | 'password'
             };
+            setCurrentUser(user);
             setUserProfile(profile);
             saveUserProfile(profile);
             if (profile.themeMode) {
@@ -165,6 +165,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               console.warn('Error creando perfil en Firestore:', err);
             }
 
+            setCurrentUser(user);
             setUserProfile(newProfile);
             saveUserProfile(newProfile);
             applyTheme('system');
@@ -192,6 +193,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             welcomeCompleted: false,
             onboardingCompleted: false
           };
+          setCurrentUser(user);
           setUserProfile(fallback);
         } else {
           setCurrentUser(null);
@@ -207,6 +209,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signInWithGoogle = async () => {
     try {
+      await persistenceReady;
       await signInWithPopup(auth, googleProvider);
     } catch (error: any) {
       const code = error?.code || '';
@@ -224,16 +227,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signInWithEmail = async (email: string, pass: string) => {
-    setLoading(true);
     const cleanEmail = (email || '').trim();
     try {
+      await persistenceReady;
       await signInWithEmailAndPassword(auth, cleanEmail, pass || '');
     } catch (error: any) {
       const code = error?.code || '';
       console.warn('Aviso en inicio de sesión con Firebase:', code);
       throw error;
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -245,7 +246,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     birthDate: string,
     language: LanguageCode = 'es'
   ) => {
-    setLoading(true);
     const cleanEmail = (email || '').trim();
     const cleanEmailKey = cleanEmail.toLowerCase();
     const cleanFirst = (firstName || '').trim();
@@ -262,6 +262,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     try {
+      await persistenceReady;
       const cred = await createUserWithEmailAndPassword(auth, cleanEmail, pass);
       const fullName = `${cleanFirst} ${cleanLast}`.trim();
       
@@ -306,6 +307,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         console.warn('Error guardando perfil en Firestore en registro:', e);
       }
 
+      setCurrentUser(cred.user);
       setUserProfile(newProfile);
       saveUserProfile(newProfile);
       pendingSignupData = null;
@@ -325,8 +327,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         console.error('Error en registro con Firebase:', error);
       }
       throw error;
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -435,12 +435,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const resetPassword = async (email: string) => {
-    setLoading(true);
-    try {
-      await sendPasswordResetEmail(auth, email.trim());
-    } finally {
-      setLoading(false);
-    }
+    await sendPasswordResetEmail(auth, email.trim());
   };
 
   const linkGoogleAccount = async () => {

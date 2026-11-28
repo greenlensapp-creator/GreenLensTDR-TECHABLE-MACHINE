@@ -1,0 +1,112 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and onboarding state",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "firstName": { "type": "string", "maxLength": 120 },
+        "lastName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 320 },
+        "birthDate": { "type": "string", "maxLength": 32 },
+        "avatarUrl": { "type": "string", "maxLength": 700000 },
+        "isLoggedIn": { "type": "boolean" },
+        "language": { "type": "string", "enum": ["es", "ca", "en", "ar"] },
+        "themeMode": { "type": "string", "enum": ["light", "dark", "system"] },
+        "profileCompleted": { "type": "boolean" },
+        "welcomeCompleted": { "type": "boolean" },
+        "onboardingCompleted": { "type": "boolean" },
+        "authProvider": { "type": "string", "enum": ["google", "password"] },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "email"]
+    },
+    "ScanHistoryItem": {
+      "title": "ScanHistoryItem",
+      "description": "Plant identification scan saved in user history",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "scientificName": { "type": "string", "maxLength": 200 },
+        "confidence": { "type": "number" },
+        "timestamp": { "type": "string", "maxLength": 64 },
+        "formattedDate": { "type": "string", "maxLength": 120 },
+        "image": { "type": "string", "maxLength": 900000 },
+        "category": { "type": "string", "maxLength": 120 },
+        "isFavorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "ownerUid", "name"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Personal application settings for an authenticated user",
+      "type": "object",
+      "properties": {
+        "darkMode": { "type": "boolean" },
+        "notifications": { "type": "boolean" },
+        "language": { "type": "string", "enum": ["es", "ca", "en", "ar"] },
+        "confidenceThreshold": { "type": "number" }
+      }
+    },
+    "RegisteredEmail": {
+      "title": "RegisteredEmail",
+      "description": "Email registration index linked to user UID",
+      "type": "object",
+      "properties": {
+        "registered": { "type": "boolean" },
+        "uid": { "type": "string", "maxLength": 128 },
+        "provider": { "type": "string", "enum": ["google", "password"] },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["registered", "uid", "provider"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global application configuration",
+      "type": "object",
+      "properties": {
+        "teachableMachineModelUrl": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "SpeciesInfo": {
+      "title": "SpeciesInfo",
+      "description": "Botanical species cache entry",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 200 },
+        "scientificName": { "type": "string", "maxLength": 200 }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile document owned by userId"
+    },
+    "/users/{userId}/scans/{scanId}": {
+      "schema": { "$ref": "#/entities/ScanHistoryItem" },
+      "description": "Private botanical scan history belonging to userId"
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Personal user settings document belonging to userId"
+    },
+    "/registered_emails/{emailDoc}": {
+      "schema": { "$ref": "#/entities/RegisteredEmail" },
+      "description": "Registered email record scoped to the owning user"
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Global app configuration documents"
+    },
+    "/species_info/{speciesId}": {
+      "schema": { "$ref": "#/entities/SpeciesInfo" },
+      "description": "Shared botanical species cache"
+    }
+  }
+}

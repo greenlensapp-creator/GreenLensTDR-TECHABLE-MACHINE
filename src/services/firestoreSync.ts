@@ -8,10 +8,16 @@ import {
   writeBatch,
   serverTimestamp
 } from 'firebase/firestore';
-import { db, auth } from './firebase';
+import { db, auth, OperationType, handleFirestoreError } from './firebase';
 import { ScanHistoryItem } from '../types';
 import { getScanHistory } from './storageService';
 import { formatScanDate, getTimestampMillis } from './dateUtils';
+
+function isPermissionDeniedError(error: unknown): boolean {
+  const msg = error instanceof Error ? error.message : String(error);
+  const code = (error as { code?: string })?.code || '';
+  return code === 'permission-denied' || msg.includes('Missing or insufficient permissions');
+}
 
 /**
  * Sincroniza un nuevo escaneo tanto localmente como en Firestore si el usuario está autenticado.
@@ -21,6 +27,7 @@ export async function syncAddScan(scan: ScanHistoryItem): Promise<void> {
   const user = auth.currentUser;
   if (!user || !user.uid) return;
 
+  const path = `users/${user.uid}/scans/${scan.id}`;
   try {
     const scanRef = doc(db, 'users', user.uid, 'scans', scan.id);
     const cleanScan = JSON.parse(JSON.stringify(scan));
@@ -31,6 +38,9 @@ export async function syncAddScan(scan: ScanHistoryItem): Promise<void> {
       serverCreatedAt: serverTimestamp()
     });
   } catch (error) {
+    if (isPermissionDeniedError(error)) {
+      handleFirestoreError(error, OperationType.CREATE, path);
+    }
     console.warn('No se pudo sincronizar el escaneo con Firestore:', error);
   }
 }
@@ -43,10 +53,14 @@ export async function syncDeleteScan(scanId: string): Promise<void> {
   const user = auth.currentUser;
   if (!user || !user.uid) return;
 
+  const path = `users/${user.uid}/scans/${scanId}`;
   try {
     const scanRef = doc(db, 'users', user.uid, 'scans', scanId);
     await deleteDoc(scanRef);
   } catch (error) {
+    if (isPermissionDeniedError(error)) {
+      handleFirestoreError(error, OperationType.DELETE, path);
+    }
     console.warn('Error eliminando escaneo de Firestore:', error);
   }
 }
@@ -59,6 +73,7 @@ export async function syncClearAllUserScans(): Promise<void> {
   const user = auth.currentUser;
   if (!user || !user.uid) return;
 
+  const path = `users/${user.uid}/scans`;
   try {
     const scansCol = collection(db, 'users', user.uid, 'scans');
     const snapshot = await getDocs(scansCol);
@@ -80,6 +95,9 @@ export async function syncClearAllUserScans(): Promise<void> {
       await batch.commit();
     }
   } catch (error) {
+    if (isPermissionDeniedError(error)) {
+      handleFirestoreError(error, OperationType.DELETE, path);
+    }
     console.error('Error eliminando historial completo en Firestore:', error);
     throw error;
   }
@@ -92,10 +110,14 @@ export async function syncToggleFavorite(scanId: string, isFavorite: boolean): P
   const user = auth.currentUser;
   if (!user || !user.uid) return;
 
+  const path = `users/${user.uid}/scans/${scanId}`;
   try {
     const scanRef = doc(db, 'users', user.uid, 'scans', scanId);
     await setDoc(scanRef, { isFavorite }, { merge: true });
   } catch (error) {
+    if (isPermissionDeniedError(error)) {
+      handleFirestoreError(error, OperationType.UPDATE, path);
+    }
     console.warn('Error actualizando favorito en Firestore:', error);
   }
 }
@@ -109,6 +131,7 @@ export async function fetchUserScans(): Promise<ScanHistoryItem[]> {
   const user = auth.currentUser;
   if (!user || !user.uid) return getScanHistory();
 
+  const path = `users/${user.uid}/scans`;
   try {
     const scansCol = collection(db, 'users', user.uid, 'scans');
     const snapshot = await getDocs(scansCol);
@@ -145,6 +168,9 @@ export async function fetchUserScans(): Promise<ScanHistoryItem[]> {
       return timeB - timeA;
     });
   } catch (error) {
+    if (isPermissionDeniedError(error)) {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
     console.error('Error obteniendo escaneos de Firestore:', error);
     return getScanHistory();
   }

@@ -1,12 +1,12 @@
 {
-  "projectId": "gen-lang-client-0793618302",
-  "appId": "1:744922348035:web:ece9807d869e1cfcc5ac36",
-  "apiKey": "AIzaSyDBeJeNeOIDQkov0Nu1Wa0nm7BMQke9Z2c",
-  "authDomain": "gen-lang-client-0793618302.firebaseapp.com",
+  "projectId": "greenlens-tm",
+  "appId": "1:68791063012:web:fab03d08c24b45d733b7f1",
+  "apiKey": "AIzaSyCoit7mNeXn_q18WGmK1O0UA3GopL1vjsQ",
+  "authDomain": "greenlens-tm.firebaseapp.com",
   "firestoreDatabaseId": "ai-studio-greenlenstechmac-8a690c99-4328-483c-8472-4c7243055c11",
-  "storageBucket": "gen-lang-client-0793618302.firebasestorage.app",
-  "messagingSenderId": "744922348035",
-  "measurementId": "G-6E8GW01774",
-  "oAuthClientId": "744922348035-74kqh8pga9s1efqv7t4t6jg1k6qv68g0.apps.googleusercontent.com",
+  "storageBucket": "greenlens-tm.firebasestorage.app",
+  "messagingSenderId": "68791063012",
+  "measurementId": "",
+  "oAuthClientId": "68791063012-0n6gq97ncmsk6i9gga0hdpm0ljqs6ahj.apps.googleusercontent.com",
   "recaptchaSiteKey": ""
 }
