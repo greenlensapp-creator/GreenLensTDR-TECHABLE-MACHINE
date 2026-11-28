@@ -45,7 +45,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ notificationMessage }) =
     if (code.includes('wrong-password') || rawMsg.includes('wrong-password')) {
       return t('auth.error.wrongPassword');
     }
-    if (code.includes('email-already-in-use') || rawMsg.includes('email-already-in-use')) {
+    if (
+      code.includes('email-already-in-use') ||
+      rawMsg.includes('email-already-in-use') ||
+      code.includes('account-exists-with-different-credential')
+    ) {
       return t('auth.error.emailInUse');
     }
     if (code.includes('invalid-email') || rawMsg.includes('invalid-email')) {
@@ -63,7 +67,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ notificationMessage }) =
     if (code.includes('invalid-credential') || code.includes('invalid-login-credentials')) {
       return t('auth.error.invalidCredentials');
     }
-    if (code.includes('popup-closed-by-user')) {
+    if (
+      code.includes('popup-closed-by-user') ||
+      code.includes('cancelled-popup-request') ||
+      code.includes('user-cancelled')
+    ) {
       return t('auth.error.googleCancelled');
     }
     return t('auth.error.generic');

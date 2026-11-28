@@ -281,6 +281,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         avatarUrl: BOTANICAL_AVATAR_PRESETS[0].url,
         isLoggedIn: true,
         language: language,
+        themeMode: 'system',
         profileCompleted: true,
         welcomeCompleted: false,
         onboardingCompleted: false,
@@ -288,10 +289,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
 
       try {
-        await setDoc(doc(db, 'users', cred.user.uid), {
-          ...newProfile,
-          createdAt: new Date().toISOString()
-        });
+        await setDoc(
+          doc(db, 'users', cred.user.uid),
+          {
+            ...newProfile,
+            createdAt: new Date().toISOString()
+          },
+          { merge: true }
+        );
 
         await setDoc(
           doc(db, 'registered_emails', cleanEmailKey),
@@ -440,26 +445,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const linkGoogleAccount = async () => {
     if (!auth.currentUser) throw new Error('No user is currently authenticated.');
-    setLoading(true);
-    try {
-      const cred = await linkWithPopup(auth.currentUser, googleProvider);
-      if (cred.user) {
-        setCurrentUser(cred.user);
-        await updateUserData({ authProvider: 'google' });
-      }
-    } finally {
-      setLoading(false);
+    await persistenceReady;
+    const cred = await linkWithPopup(auth.currentUser, googleProvider);
+    if (cred.user) {
+      setCurrentUser(cred.user);
+      await updateUserData({ authProvider: 'google' });
     }
   };
 
   const changeUserPassword = async (newPass: string) => {
     if (!auth.currentUser) throw new Error('No user is currently authenticated.');
-    setLoading(true);
-    try {
-      await updatePassword(auth.currentUser, newPass);
-    } finally {
-      setLoading(false);
-    }
+    await updatePassword(auth.currentUser, newPass);
   };
 
   return (

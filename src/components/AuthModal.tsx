@@ -41,13 +41,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       if (
         err.code === 'auth/user-not-found' ||
         err.code === 'auth/wrong-password' ||
-        err.code === 'auth/invalid-credential'
+        err.code === 'auth/invalid-credential' ||
+        err.code === 'auth/invalid-login-credentials'
       ) {
         setErrorMsg(t('auth.invalidCredentials'));
-      } else if (err.code === 'auth/email-already-in-use') {
+      } else if (
+        err.code === 'auth/email-already-in-use' ||
+        err.code === 'auth/account-exists-with-different-credential'
+      ) {
         setErrorMsg(t('auth.emailInUse'));
       } else if (err.code === 'auth/weak-password') {
         setErrorMsg(t('auth.weakPassword'));
+      } else if (err.code === 'auth/invalid-email') {
+        setErrorMsg(t('auth.error.invalidEmail'));
       } else {
         setErrorMsg(err.message || t('auth.genericError'));
       }
@@ -64,7 +70,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       onClose();
     } catch (err: any) {
       console.error(err);
-      setErrorMsg(err.message || t('auth.genericError'));
+      if (
+        err?.code === 'auth/popup-closed-by-user' ||
+        err?.code === 'auth/cancelled-popup-request' ||
+        err?.code === 'auth/user-cancelled'
+      ) {
+        setErrorMsg(t('auth.error.googleCancelled'));
+      } else {
+        setErrorMsg(err.message || t('auth.genericError'));
+      }
     } finally {
       setLoading(false);
     }

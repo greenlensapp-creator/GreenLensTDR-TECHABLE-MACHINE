@@ -11,14 +11,17 @@ const cleanEnvVar = (val: string | undefined): string => {
 
 const env = (typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : ({} as Record<string, string | undefined>);
 
+const envProjectId = cleanEnvVar(env.VITE_FIREBASE_PROJECT_ID);
+const allowEnvOverride = Boolean(envProjectId && envProjectId === defaultFirebaseConfig.projectId);
+
 const config = {
-  apiKey: cleanEnvVar(env.VITE_FIREBASE_API_KEY) || defaultFirebaseConfig.apiKey || '',
-  authDomain: cleanEnvVar(env.VITE_FIREBASE_AUTH_DOMAIN) || defaultFirebaseConfig.authDomain || '',
-  projectId: cleanEnvVar(env.VITE_FIREBASE_PROJECT_ID) || defaultFirebaseConfig.projectId || '',
-  storageBucket: cleanEnvVar(env.VITE_FIREBASE_STORAGE_BUCKET) || defaultFirebaseConfig.storageBucket || '',
-  messagingSenderId: cleanEnvVar(env.VITE_FIREBASE_MESSAGING_SENDER_ID) || defaultFirebaseConfig.messagingSenderId || '',
-  appId: cleanEnvVar(env.VITE_FIREBASE_APP_ID) || defaultFirebaseConfig.appId || '',
-  firestoreDatabaseId: cleanEnvVar(env.VITE_FIREBASE_FIRESTORE_DATABASE_ID) || defaultFirebaseConfig.firestoreDatabaseId || ''
+  apiKey: (allowEnvOverride && cleanEnvVar(env.VITE_FIREBASE_API_KEY)) || defaultFirebaseConfig.apiKey || '',
+  authDomain: (allowEnvOverride && cleanEnvVar(env.VITE_FIREBASE_AUTH_DOMAIN)) || defaultFirebaseConfig.authDomain || '',
+  projectId: defaultFirebaseConfig.projectId,
+  storageBucket: (allowEnvOverride && cleanEnvVar(env.VITE_FIREBASE_STORAGE_BUCKET)) || defaultFirebaseConfig.storageBucket || '',
+  messagingSenderId: (allowEnvOverride && cleanEnvVar(env.VITE_FIREBASE_MESSAGING_SENDER_ID)) || defaultFirebaseConfig.messagingSenderId || '',
+  appId: (allowEnvOverride && cleanEnvVar(env.VITE_FIREBASE_APP_ID)) || defaultFirebaseConfig.appId || '',
+  firestoreDatabaseId: (allowEnvOverride && cleanEnvVar(env.VITE_FIREBASE_FIRESTORE_DATABASE_ID)) || defaultFirebaseConfig.firestoreDatabaseId || ''
 };
 
 let app: FirebaseApp;
