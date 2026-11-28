@@ -30,23 +30,33 @@ jobs:
           node-version: 22
 
       - name: Setup GitHub Pages
+        id: pages
         uses: actions/configure-pages@v5
 
       - name: Install dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
 
       - name: Build for GitHub Pages
+        env:
+          VITE_BASE: ${{ steps.pages.outputs.base_path }}/
         run: npm run build:gh-pages
 
       - name: Verify production build output
         run: |
           echo "Checking dist/index.html..."
           test -f dist/index.html || { echo "ERROR: dist/index.html does not exist!"; exit 1; }
+          test -f dist/404.html || { echo "ERROR: dist/404.html does not exist!"; exit 1; }
+          test -f dist/my_model/model.json || { echo "ERROR: dist/my_model/model.json does not exist!"; exit 1; }
+          touch dist/.nojekyll
+          if [ -z "${{ steps.pages.outputs.base_path }}" ]; then
+            sed -i 's/var pathSegmentsToKeep = 1;/var pathSegmentsToKeep = 0;/' dist/404.html
+          fi
           if grep -q 'src="/src/main.tsx"' dist/index.html; then
             echo "ERROR: dist/index.html still references development file /src/main.tsx!"
             exit 1
           fi
-          echo "Verification passed: dist/index.html is production-ready."
+          ls -la dist/assets
+          echo "Verification passed: dist/index.html is production-ready (base=${VITE_BASE})."
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

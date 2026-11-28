@@ -41,10 +41,20 @@ export function initTheme(): ThemeMode {
 
 // Escuchar cambios automáticos del sistema operativo si está en modo 'system'
 if (typeof window !== 'undefined' && window.matchMedia) {
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    const currentMode = getStoredThemeMode();
-    if (currentMode === 'system') {
-      applyTheme('system');
+  try {
+    const colorSchemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleSchemeChange = () => {
+      const currentMode = getStoredThemeMode();
+      if (currentMode === 'system') {
+        applyTheme('system');
+      }
+    };
+    if (typeof colorSchemeMedia.addEventListener === 'function') {
+      colorSchemeMedia.addEventListener('change', handleSchemeChange);
+    } else if (typeof colorSchemeMedia.addListener === 'function') {
+      colorSchemeMedia.addListener(handleSchemeChange);
     }
-  });
+  } catch {
+    // Ignorar en navegadores sin soporte completo de matchMedia
+  }
 }

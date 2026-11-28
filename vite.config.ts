@@ -3,10 +3,23 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+export default defineConfig(({ command }) => {
   const isNetlify = process.env.NETLIFY === 'true';
-  const isGitHubPages = process.env.GITHUB_ACTIONS === 'true' || process.env.GITHUB_PAGES === 'true';
-  const base = process.env.VITE_BASE || (isGitHubPages ? '/GreenLensTDR/' : isNetlify ? '/' : './');
+  const rawBase = (process.env.VITE_BASE || '').trim();
+
+  let base = './';
+  if (command === 'serve') {
+    base = '/';
+  } else if (rawBase) {
+    if (rawBase === './' || rawBase === '.') {
+      base = './';
+    } else {
+      const cleaned = rawBase.replace(/^\/+|\/+$/g, '');
+      base = cleaned ? `/${cleaned}/` : '/';
+    }
+  } else if (isNetlify) {
+    base = '/';
+  }
 
   return {
     base,

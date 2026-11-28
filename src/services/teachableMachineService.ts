@@ -17,8 +17,9 @@
  * 10. ALOE VERA
  */
 
+const APP_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) ? import.meta.env.BASE_URL : '/';
 export const OFFICIAL_TEACHABLE_MODEL_URL = 'https://teachablemachine.withgoogle.com/models/34Fp_DaOc/';
-export const LOCAL_TEACHABLE_MODEL_URL = '/my_model/';
+export const LOCAL_TEACHABLE_MODEL_URL = `${APP_BASE_URL.endsWith('/') ? APP_BASE_URL : `${APP_BASE_URL}/`}my_model/`;
 
 export const TEACHABLE_MACHINE_CLASSES = [
   'GIRASOL',
