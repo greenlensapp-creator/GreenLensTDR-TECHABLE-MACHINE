@@ -4,24 +4,14 @@ import { getFirestore, Firestore, doc, getDocFromServer } from 'firebase/firesto
 import { getStorage, FirebaseStorage } from 'firebase/storage';
 import defaultFirebaseConfig from '../../firebase-applet-config.json';
 
-// Helper para limpiar valores de variables de entorno
-const cleanEnvVar = (val: string | undefined): string => {
-  return (val || '').trim().replace(/^['"]|['"]$/g, '');
-};
-
-const env = (typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : ({} as Record<string, string | undefined>);
-
-const envProjectId = cleanEnvVar(env.VITE_FIREBASE_PROJECT_ID);
-const allowEnvOverride = Boolean(envProjectId && envProjectId === defaultFirebaseConfig.projectId);
-
 const config = {
-  apiKey: (allowEnvOverride && cleanEnvVar(env.VITE_FIREBASE_API_KEY)) || defaultFirebaseConfig.apiKey || '',
-  authDomain: (allowEnvOverride && cleanEnvVar(env.VITE_FIREBASE_AUTH_DOMAIN)) || defaultFirebaseConfig.authDomain || '',
-  projectId: defaultFirebaseConfig.projectId,
-  storageBucket: (allowEnvOverride && cleanEnvVar(env.VITE_FIREBASE_STORAGE_BUCKET)) || defaultFirebaseConfig.storageBucket || '',
-  messagingSenderId: (allowEnvOverride && cleanEnvVar(env.VITE_FIREBASE_MESSAGING_SENDER_ID)) || defaultFirebaseConfig.messagingSenderId || '',
-  appId: (allowEnvOverride && cleanEnvVar(env.VITE_FIREBASE_APP_ID)) || defaultFirebaseConfig.appId || '',
-  firestoreDatabaseId: (allowEnvOverride && cleanEnvVar(env.VITE_FIREBASE_FIRESTORE_DATABASE_ID)) || defaultFirebaseConfig.firestoreDatabaseId || ''
+  apiKey: defaultFirebaseConfig.apiKey || '',
+  authDomain: defaultFirebaseConfig.authDomain || '',
+  projectId: defaultFirebaseConfig.projectId || '',
+  storageBucket: defaultFirebaseConfig.storageBucket || '',
+  messagingSenderId: defaultFirebaseConfig.messagingSenderId || '',
+  appId: defaultFirebaseConfig.appId || '',
+  firestoreDatabaseId: defaultFirebaseConfig.firestoreDatabaseId || ''
 };
 
 let app: FirebaseApp;
@@ -34,7 +24,7 @@ try {
 
 export const auth: Auth = getAuth(app);
 
-// Garantizar persistencia local para mantener la sesión tras recargar
+// Garantizar persistencia local para mantener la sesión tras recargar en cualquier dominio
 export const persistenceReady: Promise<void> =
   typeof window !== 'undefined'
     ? setPersistence(auth, browserLocalPersistence).catch((err) => {
@@ -43,6 +33,8 @@ export const persistenceReady: Promise<void> =
     : Promise.resolve();
 
 export const googleProvider = new GoogleAuthProvider();
+googleProvider.addScope('email');
+googleProvider.addScope('profile');
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 // Base de datos de Firestore (usa databaseId si está especificado, de lo contrario base de datos predeterminada)

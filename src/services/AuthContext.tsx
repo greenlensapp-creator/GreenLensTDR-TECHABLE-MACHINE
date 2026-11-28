@@ -3,11 +3,14 @@ import {
   User,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   fetchSignInMethodsForEmail,
   sendPasswordResetEmail,
   linkWithPopup,
+  linkWithRedirect,
   updatePassword,
   deleteUser,
   signOut as firebaseSignOut,
@@ -70,8 +73,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState<boolean>(true);
   const [isNewUserSignup, setIsNewUserSignup] = useState<boolean>(false);
 
-  // Escuchar cambios de autenticación en Firebase
+  // Escuchar cambios de autenticación en Firebase (y resolver redirect en dominios externos si aplica)
   useEffect(() => {
+    const isTopLevelWindow =
+      typeof window !== 'undefined' &&
+      (() => {
+        try {
+          return window.self === window.top;
+        } catch {
+          return false;
+        }
+      })();
+
+    if (isTopLevelWindow) {
+      persistenceReady
+        .then(() => getRedirectResult(auth))
+        .catch((err) => {
+          console.warn('[GreenLens Auth] Aviso procesando resultado de redirección Google:', err?.code || err);
+        });
+    }
+
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       try {
         if (user) {
@@ -208,11 +229,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const signInWithGoogle = async () => {
+    const isTopLevelWindow =
+      typeof window !== 'undefined' &&
+      (() => {
+        try {
+          return window.self === window.top;
+        } catch {
+          return false;
+        }
+      })();
+
     try {
       await persistenceReady;
       await signInWithPopup(auth, googleProvider);
     } catch (error: any) {
       const code = error?.code || '';
+      if (
+        isTopLevelWindow &&
+        (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment')
+      ) {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
       if (
         code === 'auth/popup-closed-by-user' ||
         code === 'auth/cancelled-popup-request' ||
@@ -445,11 +483,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const linkGoogleAccount = async () => {
     if (!auth.currentUser) throw new Error('No user is currently authenticated.');
+    const isTopLevelWindow =
+      typeof window !== 'undefined' &&
+      (() => {
+        try {
+          return window.self === window.top;
+        } catch {
+          return false;
+        }
+      })();
+
     await persistenceReady;
-    const cred = await linkWithPopup(auth.currentUser, googleProvider);
-    if (cred.user) {
-      setCurrentUser(cred.user);
-      await updateUserData({ authProvider: 'google' });
+    try {
+      const cred = await linkWithPopup(auth.currentUser, googleProvider);
+      if (cred.user) {
+        setCurrentUser(cred.user);
+        await updateUserData({ authProvider: 'google' });
+      }
+    } catch (error: any) {
+      const code = error?.code || '';
+      if (
+        isTopLevelWindow &&
+        (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment')
+      ) {
+        await linkWithRedirect(auth.currentUser, googleProvider);
+        return;
+      }
+      throw error;
     }
   };
 
