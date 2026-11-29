@@ -53,9 +53,8 @@ export const CareGuideView: React.FC<CareGuideViewProps> = ({ onBack, recentScan
 
       // Con fotografía válida: la foto tiene prioridad absoluta
       const res = await fetchCareGuide({
-        imageBase64: dataUrl,
-        plantName: query.trim() || undefined
-      });
+        imageBase64: dataUrl
+      }, language);
       setGuide(res);
     } catch (err: any) {
       console.error('[GreenLens: CareGuide error]', err);
@@ -92,7 +91,7 @@ export const CareGuideView: React.FC<CareGuideViewProps> = ({ onBack, recentScan
       const res = await fetchCareGuide({
         plantName: plantName.trim(),
         imageBase64: photoPreview || undefined
-      });
+      }, language);
 
       const isNonPlant =
         res?.isPlant === false ||
@@ -371,9 +370,9 @@ export const CareGuideView: React.FC<CareGuideViewProps> = ({ onBack, recentScan
             <button
               onClick={() => {
                 if (photoPreview) {
-                  fetchCareGuide({ imageBase64: photoPreview, plantName: query.trim() || undefined })
+                  fetchCareGuide({ imageBase64: photoPreview, plantName: query.trim() || undefined }, language)
                     .then((res) => { setGuide(res); setError(null); })
-                    .catch((e) => setError(e?.message || 'Error al reintentar'));
+                    .catch((e) => setError(e?.message || t('guide.analysisError')));
                 } else if (query.trim()) {
                   handleSearch(query);
                 }
@@ -496,10 +495,10 @@ export const CareGuideView: React.FC<CareGuideViewProps> = ({ onBack, recentScan
                   )}
                   {(guide.temperature.min || guide.temperature.max) && (
                     <p>
-                      <span className="font-semibold text-[#526360]">Rango: </span>
-                      {guide.temperature.min ? `${guide.temperature.min} mín` : ''}
-                      {guide.temperature.min && guide.temperature.max ? ' - ' : ''}
-                      {guide.temperature.max ? `${guide.temperature.max} máx` : ''}
+                      <span className="font-semibold text-[#526360]">{t('guide.range')}: </span>
+                      {guide.temperature.min || ''}
+                      {guide.temperature.min && guide.temperature.max ? ' — ' : ''}
+                      {guide.temperature.max || ''}
                     </p>
                   )}
                 </div>
@@ -520,7 +519,7 @@ export const CareGuideView: React.FC<CareGuideViewProps> = ({ onBack, recentScan
                 <div className="space-y-1 text-xs text-[#191c1d] leading-relaxed">
                   {guide.humidity.percentage && (
                     <p>
-                      <span className="font-semibold text-[#526360]">Humedad: </span>
+                      <span className="font-semibold text-[#526360]">{t('guide.humidity')}: </span>
                       {guide.humidity.percentage}
                     </p>
                   )}
@@ -545,13 +544,13 @@ export const CareGuideView: React.FC<CareGuideViewProps> = ({ onBack, recentScan
                 <div className="space-y-1 text-xs text-[#191c1d] leading-relaxed">
                   {guide.soil.type && (
                     <p>
-                      <span className="font-semibold text-[#526360]">Tipo: </span>
+                      <span className="font-semibold text-[#526360]">{t('guide.type')}: </span>
                       {guide.soil.type}
                     </p>
                   )}
                   {guide.soil.drainage && (
                     <p>
-                      <span className="font-semibold text-[#526360]">Drenaje: </span>
+                      <span className="font-semibold text-[#526360]">{t('guide.drainage')}: </span>
                       {guide.soil.drainage}
                     </p>
                   )}
@@ -573,13 +572,13 @@ export const CareGuideView: React.FC<CareGuideViewProps> = ({ onBack, recentScan
                 <div className="space-y-1 text-xs text-[#191c1d] leading-relaxed">
                   {guide.fertilizer.frequency && (
                     <p>
-                      <span className="font-semibold text-[#526360]">Frecuencia: </span>
+                      <span className="font-semibold text-[#526360]">{t('guide.frequency')}: </span>
                       {guide.fertilizer.frequency}
                     </p>
                   )}
                   {guide.fertilizer.type && (
                     <p>
-                      <span className="font-semibold text-[#526360]">Tipo: </span>
+                      <span className="font-semibold text-[#526360]">{t('guide.type')}: </span>
                       {guide.fertilizer.type}
                     </p>
                   )}
@@ -601,13 +600,13 @@ export const CareGuideView: React.FC<CareGuideViewProps> = ({ onBack, recentScan
                 <div className="space-y-1 text-xs text-[#191c1d] leading-relaxed">
                   {guide.pruning.season && (
                     <p>
-                      <span className="font-semibold text-[#526360]">Época: </span>
+                      <span className="font-semibold text-[#526360]">{t('guide.season')}: </span>
                       {guide.pruning.season}
                     </p>
                   )}
                   {guide.pruning.technique && (
                     <p>
-                      <span className="font-semibold text-[#526360]">Técnica: </span>
+                      <span className="font-semibold text-[#526360]">{t('guide.technique')}: </span>
                       {guide.pruning.technique}
                     </p>
                   )}
@@ -642,30 +641,30 @@ export const CareGuideView: React.FC<CareGuideViewProps> = ({ onBack, recentScan
                 <span className="material-symbols-outlined text-teal-600 text-base">
                   calendar_month
                 </span>
-                <span>Consejos por Estación</span>
+                <span>{t('guide.seasonalTitle')}</span>
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#191c1d]">
                 {guide.seasonalAdvice.spring && (
                   <div className="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
-                    <span className="font-bold text-emerald-800 block mb-0.5">🌱 Primavera</span>
+                    <span className="font-bold text-emerald-800 block mb-0.5">{t('guide.spring')}</span>
                     <p className="text-[#3d4946]">{guide.seasonalAdvice.spring}</p>
                   </div>
                 )}
                 {guide.seasonalAdvice.summer && (
                   <div className="p-2.5 rounded-xl bg-amber-50/60 border border-amber-100">
-                    <span className="font-bold text-amber-800 block mb-0.5">☀️ Verano</span>
+                    <span className="font-bold text-amber-800 block mb-0.5">{t('guide.summer')}</span>
                     <p className="text-[#3d4946]">{guide.seasonalAdvice.summer}</p>
                   </div>
                 )}
                 {guide.seasonalAdvice.autumn && (
                   <div className="p-2.5 rounded-xl bg-orange-50/60 border border-orange-100">
-                    <span className="font-bold text-orange-800 block mb-0.5">🍂 Otoño</span>
+                    <span className="font-bold text-orange-800 block mb-0.5">{t('guide.autumn')}</span>
                     <p className="text-[#3d4946]">{guide.seasonalAdvice.autumn}</p>
                   </div>
                 )}
                 {guide.seasonalAdvice.winter && (
                   <div className="p-2.5 rounded-xl bg-blue-50/60 border border-blue-100">
-                    <span className="font-bold text-blue-800 block mb-0.5">❄️ Invierno</span>
+                    <span className="font-bold text-blue-800 block mb-0.5">{t('guide.winter')}</span>
                     <p className="text-[#3d4946]">{guide.seasonalAdvice.winter}</p>
                   </div>
                 )}

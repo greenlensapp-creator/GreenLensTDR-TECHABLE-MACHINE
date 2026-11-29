@@ -211,14 +211,62 @@ export const OFFICIAL_TEACHABLE_PLANTS_DATA: OfficialBotanicalRecord[] = [
   }
 ];
 
+export interface CareGuideMultiLangEntry {
+  light: { requirement: string; placement: string };
+  watering: { frequency: string; amount: string; tips: string };
+  temperature: { ideal: string; min?: string; max?: string };
+  humidity: { percentage: string; advice: string };
+  soil: { type: string; drainage: string };
+  fertilizer: { frequency: string; type: string };
+  pruning: { season: string; technique: string };
+  seasonalAdvice: { spring: string; summer: string; autumn: string; winter: string };
+  commonIssues: string[];
+  precautions: string;
+}
+
+export interface SpeciesCareToolsProfile {
+  lightMeter: Record<
+    LanguageCode,
+    {
+      hoursOfLight: string;
+      exposureType: string;
+      adequateIntensity: string;
+      recommendation: string;
+    }
+  >;
+  wateringCalc: Record<
+    LanguageCode,
+    {
+      wateringFrequency: string;
+      wateringAmount: string;
+      recommendation: string;
+    }
+  >;
+  idealConditions: Record<
+    LanguageCode,
+    {
+      temperature: string;
+      humidity: string;
+      light: string;
+      soil: string;
+      watering: string;
+      summary: string;
+    }
+  >;
+  careGuide: Record<LanguageCode, CareGuideMultiLangEntry>;
+}
+
 export interface SpeciesProfile {
   id: string;
   name: Record<LanguageCode, string>;
   scientificName: string;
   family: string;
   origin: Record<LanguageCode, string>;
+  naturalHabitat?: Record<LanguageCode, string>;
   category: Record<LanguageCode, string>;
   tags: Record<LanguageCode, string[]>;
+  plantType?: Record<LanguageCode, string>;
+  lifeCycle?: Record<LanguageCode, string>;
   size: Record<LanguageCode, string>;
   location: Record<LanguageCode, string>;
   description: Record<LanguageCode, string>;
@@ -230,8 +278,11 @@ export interface SpeciesProfile {
     soil?: Record<LanguageCode, string>;
   };
   characteristics: {
+    approximateHeight?: Record<LanguageCode, string>;
+    leafColor?: Record<LanguageCode, string>;
     leafType: Record<LanguageCode, string>;
     flowerColor?: Record<LanguageCode, string>;
+    plantingSeason?: Record<LanguageCode, string>;
   };
   toxicity?: {
     isToxicToPets: boolean;
@@ -240,6 +291,7 @@ export interface SpeciesProfile {
   };
   commonUses?: Record<LanguageCode, string>;
   curiosities: Record<LanguageCode, string[]>;
+  careTools?: SpeciesCareToolsProfile;
 }
 
 export const TEACHABLE_BOTANICAL_PROFILES: Record<string, SpeciesProfile> = {
@@ -254,10 +306,10 @@ export const TEACHABLE_BOTANICAL_PROFILES: Record<string, SpeciesProfile> = {
     scientificName: 'Helianthus annuus',
     family: 'Asteraceae',
     origin: {
-      es: 'América del Norte',
-      ca: 'Amèrica del Nord',
-      en: 'North America',
-      ar: 'أمريكا الشمالية'
+      es: 'Originario de América del Norte, donde crece en praderas, terrenos abiertos y zonas soleadas.',
+      ca: "Originari d'Amèrica del Nord, on creix en praderies, terrenys oberts i zones assolellades.",
+      en: 'Native to North America, where it grows in grasslands, open fields and sunny areas.',
+      ar: 'موطنه الأصلي أمريكا الشمالية، وينمو في المروج والأراضي المفتوحة والمناطق المشمسة.'
     },
     category: {
       es: 'Con Flor',
@@ -271,11 +323,23 @@ export const TEACHABLE_BOTANICAL_PROFILES: Record<string, SpeciesProfile> = {
       en: ['Outdoor', 'Flowering', 'Direct Sun', 'Pollinators'],
       ar: ['خارجي', 'مزهر', 'شمس مباشرة', 'ملقحات']
     },
+    plantType: {
+      es: 'Herbácea.',
+      ca: 'Herbàcia.',
+      en: 'Herbaceous plant.',
+      ar: 'نبات عشبي.'
+    },
+    lifeCycle: {
+      es: 'Anual.',
+      ca: 'Anual.',
+      en: 'Annual.',
+      ar: 'حولي.'
+    },
     size: {
-      es: '1,5 a 3 metros',
-      ca: '1,5 a 3 metres',
-      en: '1.5 to 3 meters',
-      ar: '1.5 إلى 3 أمتار'
+      es: 'Entre 1 y 3 metros, dependiendo de la variedad.',
+      ca: 'Entre 1 i 3 metres, segons la varietat.',
+      en: '1-3 metres, depending on the variety.',
+      ar: 'من متر إلى 3 أمتار حسب الصنف.'
     },
     location: {
       es: 'Exterior a pleno sol',
@@ -284,127 +348,382 @@ export const TEACHABLE_BOTANICAL_PROFILES: Record<string, SpeciesProfile> = {
       ar: 'خارجي في شمس كاملة'
     },
     description: {
-      es: 'Planta herbácea anual originaria de América del Norte. Destaca por su gran inflorescencia amarilla y su capacidad de orientar las hojas jóvenes y la inflorescencia hacia el sol durante determinadas etapas de su desarrollo.',
-      ca: 'Planta herbàcia anual originària d\'Amèrica del Nord. Destaca per la seva gran inflorescència groga i la seva capacitat d\'orientar fulles i flors cap al sol.',
-      en: 'An annual herbaceous plant native to North America. Renowned for its large yellow inflorescence and youthful heliotropic sun tracking.',
-      ar: 'نبات عشبي سنوي موطنه أمريكا الشمالية، يتميز بنورته الصفراء الكبيرة وتتبعه للشمس في مراحل نموه الأولى.'
+      es: 'El girasol es una planta herbácea anual conocida por sus grandes flores amarillas y su característico centro oscuro. Sus tallos son robustos, sus hojas grandes y ásperas, y sus flores pueden orientarse hacia el sol durante las primeras etapas de desarrollo. Produce semillas comestibles ricas en nutrientes.',
+      ca: 'El gira-sol és una planta herbàcia anual coneguda per les seves grans flors grogues i el seu centre fosc característic. Té tiges robustes, fulles grans i aspres, i les flors joves poden orientar-se cap al sol. Produeix llavors comestibles riques en nutrients.',
+      en: 'The sunflower is an annual herbaceous plant known for its large yellow flower heads and distinctive dark center. It has sturdy stems and large, rough leaves. Young plants can orient themselves towards sunlight. It produces nutritious edible seeds.',
+      ar: 'دوار الشمس نبات عشبي حولي يتميز بأزهاره الصفراء الكبيرة ومركزها الداكن. يمتلك سيقانًا قوية وأوراقًا كبيرة وخشنة، ويمكن للنباتات الصغيرة أن تتجه نحو ضوء الشمس. ينتج بذورًا صالحة للأكل وغنية بالعناصر الغذائية.'
     },
     care: {
       light: {
         es: {
-          title: 'Exposición Solar Directa',
-          desc: 'Necesita exposición solar directa y abundante. Se desarrolla mejor con unas 6-8 horas de sol al día.'
+          title: 'Luz Solar Directa',
+          desc: 'Necesita abundante luz solar directa, preferiblemente entre 6 y 8 horas diarias.'
         },
         ca: {
-          title: 'Exposició Solar Directa',
-          desc: 'Necessita exposició solar directa i abundant. Es desenvolupa millor amb unes 6-8 hores de sol al dia.'
+          title: 'Llum Solar Directa',
+          desc: 'Necessita molta llum solar directa, preferiblement entre 6 i 8 hores diàries.'
         },
         en: {
-          title: 'Direct Sun Exposure',
-          desc: 'Requires abundant direct sun exposure. Thrives with 6-8 hours of direct sunshine daily.'
+          title: 'Direct Sun',
+          desc: 'Requires abundant direct sunlight, preferably 6-8 hours daily.'
         },
         ar: {
-          title: 'شمس مباشرة ووفيرة',
-          desc: 'يحتاج إلى شمس مباشرة وفيرة وينمو بشكل أفضل مع 6-8 ساعات شمس يومياً.'
+          title: 'الضوء المباشر',
+          desc: 'يحتاج إلى ضوء الشمس المباشر والوفير، ويفضل من 6 إلى 8 ساعات يوميًا.'
         }
       },
       watering: {
         es: {
-          title: 'Riegos Regulares',
-          desc: 'Necesita riegos regulares, especialmente durante el crecimiento y la floración. Mantener el suelo ligeramente húmedo sin provocar encharcamientos.'
+          title: 'Riego Regular',
+          desc: 'Requiere riegos regulares, especialmente durante el crecimiento y la floración. Mantener el suelo ligeramente húmedo sin encharcarlo.'
         },
         ca: {
-          title: 'Rega Regulars',
-          desc: 'Necessita regs regulars, especialment durant el creixement i la floració. Mantenir el sòl lleugerament humit sense entollar.'
+          title: 'Reg Regular',
+          desc: 'Necessita regs regulars, especialment durant el creixement i la floració. Cal mantenir el sòl lleugerament humit sense entollar-lo.'
         },
         en: {
           title: 'Regular Watering',
-          desc: 'Requires regular watering, especially during growth and flowering. Keep soil slightly moist without waterlogging.'
+          desc: 'Needs regular watering, especially during growth and flowering. Keep the soil slightly moist without waterlogging.'
         },
         ar: {
           title: 'ري منتظم',
-          desc: 'يحتاج إلى ري منتظم خلال النمو والإزهار مع الحفاظ على رطوبة التربة دون إغراق.'
+          desc: 'يحتاج إلى ري منتظم، خاصة أثناء النمو والإزهار. يجب الحفاظ على رطوبة التربة قليلًا دون إغراقها بالماء.'
         }
       },
       temperature: {
         es: {
-          title: 'Templada y Cálida',
-          desc: 'Prefiere temperaturas templadas y cálidas, aproximadamente entre 18 y 30 °C. Es sensible a las heladas.'
+          title: 'Templada a Cálida',
+          desc: 'Crece mejor entre 18 y 30 °C. Es sensible a las heladas.'
         },
         ca: {
-          title: 'Temperada i Càlida',
-          desc: 'Prefereix temperatures temperades i càlides, entre 18 i 30 °C. És sensible a les glaçades.'
+          title: 'Temperada a Càlida',
+          desc: 'Creix millor entre 18 i 30 °C. És sensible a les gelades.'
         },
         en: {
-          title: 'Warm & Temperate',
-          desc: 'Prefers mild to warm temperatures between 18 and 30 °C. Sensitive to frost.'
+          title: 'Warm Temperature',
+          desc: 'Grows best between 18 and 30 °C. Sensitive to frost.'
         },
         ar: {
-          title: 'دافئة ومعتدلة',
-          desc: 'تفضل درجات حرارة بين 18 و 30 درجة مئوية وهي حساسة للصقيع.'
+          title: 'درجة حرارة دافئة',
+          desc: 'ينمو بشكل أفضل بين 18 و30 درجة مئوية، وهو حساس للصقيع.'
         }
       },
       humidity: {
-        es: 'Tolera diferentes niveles de humedad ambiental. Es importante evitar el exceso de humedad en el suelo.',
-        ca: 'Tolera diferents nivells d\'humitat ambiental. Cal evitar l\'excés d\'humitat a terra.',
-        en: 'Tolerates various ambient humidity levels. Avoid excess moisture in the soil.',
-        ar: 'تتحمل مستويات رطوبة جوية مختلفة مع تجنب الرطوبة الزائدة في التربة.'
+        es: 'Moderada, entre el 40 % y el 60 %.',
+        ca: 'Moderada, entre el 40 % i el 60 %.',
+        en: 'Moderate, between 40% and 60%.',
+        ar: 'معتدلة، بين 40% و60%.'
       },
       soil: {
-        es: 'Suelo fértil, profundo y bien drenado, preferiblemente rico en materia orgánica.',
-        ca: 'Sòl fèrtil, profund i ben drenat, ric en matèria orgànica.',
-        en: 'Fertile, deep, and well-draining soil, rich in organic matter.',
-        ar: 'تربة خصبة وعميقة وجيدة التصريف وغنية بالمواد العضوية.'
+        es: 'Fértil, profundo, rico en materia orgánica y bien drenado.',
+        ca: 'Fèrtil, profund, ric en matèria orgànica i ben drenat.',
+        en: 'Fertile, deep, organic-rich and well-drained soil.',
+        ar: 'تربة خصبة وعميقة وغنية بالمواد العضوية وجيدة التصريف.'
       }
     },
     characteristics: {
-      leafType: {
-        es: 'Hojas anchas, alternas y acorazonadas con vellosidad',
-        ca: 'Fulles amples, alternes i cordiformes amb borrissol',
-        en: 'Broad, alternate, heart-shaped rough leaves',
-        ar: 'أوراق عريضة على شكل قلب وخشنة الملمس'
+      approximateHeight: {
+        es: 'Entre 1 y 3 metros, dependiendo de la variedad.',
+        ca: 'Entre 1 i 3 metres, segons la varietat.',
+        en: '1-3 metres, depending on the variety.',
+        ar: 'من متر إلى 3 أمتار حسب الصنف.'
       },
-      flowerColor: {
-        es: 'Gran inflorescencia amarilla con centro pardo',
-        ca: 'Gran inflorescència groga amb centre marró',
-        en: 'Large yellow head with brown central disc',
-        ar: 'نورة صفراء كبيرة مع مركز بني'
+      leafColor: {
+        es: 'Verde.',
+        ca: 'Verd.',
+        en: 'Green.',
+        ar: 'أخضر.'
+      },
+      leafType: {
+        es: 'Grandes, ovaladas, ásperas y con bordes dentados.',
+        ca: 'Grans, ovalades, aspres i amb vores dentades.',
+        en: 'Large, oval, rough leaves with toothed edges.',
+        ar: 'كبيرة وبيضاوية وخشنة وذات حواف مسننة.'
+      },
+      plantingSeason: {
+        es: 'Primavera, después de las últimas heladas.',
+        ca: 'Primavera, després de les últimes gelades.',
+        en: 'Spring, after the last frost.',
+        ar: 'الربيع بعد انتهاء الصقيع.'
       }
     },
     toxicity: {
       isToxicToPets: false,
       isToxicToHumans: false,
       details: {
-        es: 'No se considera una planta tóxica para perros y gatos. Las semillas son comestibles para las personas cuando están preparadas adecuadamente.',
-        ca: 'No es considera una planta tòxica per a gossos i gats. Les llavors són comestibles per a les persones.',
-        en: 'Not considered toxic to dogs and cats. Seeds are edible and nutritious for humans.',
-        ar: 'لا يعتبر ساماً للقطط والكلاب. بذوره صالحة للأكل عند تحضيرها بشكل مناسب.'
+        es: 'Humanos: Generalmente segura. Sus semillas son comestibles cuando están correctamente preparadas. Mascotas: Generalmente no tóxica para perros y gatos, aunque una ingestión excesiva puede provocar molestias digestivas.',
+        ca: 'Humans: Generalment és segura. Les llavors són comestibles quan estan preparades correctament. Mascotes: Generalment no és tòxica per als gossos i gats, tot i que una ingestió excessiva pot provocar molèsties digestives.',
+        en: 'Humans: Generally safe. Its seeds are edible when properly prepared. Pets: Generally non-toxic to dogs and cats, although excessive ingestion may cause digestive discomfort.',
+        ar: 'البشر: آمن عمومًا، ويمكن تناول بذوره بعد تحضيرها بطريقة مناسبة. الحيوانات الأليفة: غير سام عادةً للكلاب والقطط، لكن تناوله بكميات كبيرة قد يسبب اضطرابات هضمية.'
       }
     },
-    commonUses: {
-      es: 'Planta ornamental, producción de semillas comestibles y obtención de aceite de girasol.',
-      ca: 'Planta ornamental, producció de llavors comestibles i obtenció d\'oli de gira-sol.',
-      en: 'Ornamental plant, edible seed production, and sunflower oil extraction.',
-      ar: 'نبات زينة، وإنتاج البذور الصالحة للأكل، واستخراج زيت دوار الشمس.'
-    },
     curiosities: {
-      es: [
-        'Los girasoles jóvenes pueden presentar heliotropismo, siguiendo el movimiento del sol durante el día.',
-        'Los patrones de sus semillas siguen matemáticamente las espirales de la serie de Fibonacci.',
-        'Se utiliza en proyectos de fitorremediación para descontaminar suelos agrícolas.'
-      ],
-      ca: [
-        'Els gira-sols joves poden presentar heliotropisme, seguint el moviment del sol durant el dia.',
-        'Les llavors formen patrons basats en la seqüència de Fibonacci.'
-      ],
-      en: [
-        'Young sunflowers exhibit heliotropism, tracking the sun from east to west throughout the day.',
-        'Seed patterns follow the mathematical Fibonacci sequence.'
-      ],
-      ar: [
-        'تتبع نباتات دوار الشمس اليافعة حركة الشمس من الشرق إلى الغرب يومياً.',
-        'تترتب بذوره وفق متتالية فيبوناتشي الهندسية الطبيعية.'
-      ]
+      es: ['Sus flores pueden orientarse hacia el sol durante las primeras etapas de desarrollo.'],
+      ca: ['Les flors joves poden orientar-se cap al sol.'],
+      en: ['Young plants can orient themselves towards sunlight.'],
+      ar: ['يمكن للنباتات الصغيرة أن تتجه نحو ضوء الشمس.']
+    },
+    careTools: {
+      lightMeter: {
+        es: {
+          hoursOfLight: '6-8 horas al día.',
+          exposureType: 'Luz solar directa y abundante.',
+          adequateIntensity: 'Alta, aproximadamente 20.000-50.000 lux.',
+          recommendation: 'Colócalo en un jardín o terraza muy soleada, preferiblemente en una zona abierta donde reciba luz durante prácticamente todo el día.'
+        },
+        ca: {
+          hoursOfLight: '6-8 hores al dia.',
+          exposureType: 'Llum solar directa i abundant.',
+          adequateIntensity: 'Alta, aproximadament 20.000-50.000 lux.',
+          recommendation: "Col·loca'l en un jardí o terrassa molt assolellada, preferiblement en una zona oberta on rebi llum durant pràcticament tot el dia."
+        },
+        en: {
+          hoursOfLight: '6-8 hours daily.',
+          exposureType: 'Abundant direct sunlight.',
+          adequateIntensity: 'High, approximately 20,000-50,000 lux.',
+          recommendation: 'Place it in a sunny garden or terrace, preferably in an open area where it receives sunlight throughout most of the day.'
+        },
+        ar: {
+          hoursOfLight: '6-8 ساعات يوميًا.',
+          exposureType: 'ضوء الشمس المباشر والوفير.',
+          adequateIntensity: 'عالية، حوالي 20,000-50,000 لوكس.',
+          recommendation: 'ضعه في حديقة أو شرفة مشمسة، ويفضل في مكان مفتوح يتعرض لأشعة الشمس معظم ساعات النهار.'
+        }
+      },
+      wateringCalc: {
+        es: {
+          wateringFrequency: 'Cada 2-4 días durante el crecimiento, dependiendo del clima y del suelo.',
+          wateringAmount: 'Aproximadamente 300-700 ml por planta joven, ajustando según el tamaño y las condiciones del terreno.',
+          recommendation: 'Proporciona agua suficiente para humedecer la zona de las raíces. Evita mojar constantemente las hojas y provocar encharcamientos.'
+        },
+        ca: {
+          wateringFrequency: 'Cada 2-4 dies durant el creixement, segons el clima i el sòl.',
+          wateringAmount: 'Aproximadament 300-700 ml per planta jove, ajustant-la segons la mida i les condicions del terreny.',
+          recommendation: 'Proporciona aigua suficient per humitejar la zona de les arrels. Evita els entollaments.'
+        },
+        en: {
+          wateringFrequency: 'Every 2-4 days during active growth, depending on climate and soil conditions.',
+          wateringAmount: 'Approximately 300-700 ml per young plant, adjusted to its size and growing conditions.',
+          recommendation: 'Provide enough water to moisten the root zone. Avoid constantly wet leaves and waterlogged soil.'
+        },
+        ar: {
+          wateringFrequency: 'كل 2-4 أيام خلال فترة النمو، حسب المناخ والتربة.',
+          wateringAmount: 'حوالي 300-700 مل للنبات الصغير، مع تعديل الكمية حسب الحجم وظروف الزراعة.',
+          recommendation: 'وفر كمية كافية لترطيب منطقة الجذور، وتجنب تشبع التربة بالماء باستمرار.'
+        }
+      },
+      idealConditions: {
+        es: {
+          temperature: '18-30 °C.',
+          humidity: '40-60 %.',
+          light: 'Sol directo durante varias horas.',
+          soil: 'Fértil, profundo, rico en materia orgánica y bien drenado.',
+          watering: 'Regular, manteniendo cierta humedad sin provocar encharcamientos.',
+          summary: 'Colócalo en un jardín o terraza muy soleada, preferiblemente en una zona abierta donde reciba luz durante prácticamente todo el día.'
+        },
+        ca: {
+          temperature: '18-30 °C.',
+          humidity: '40-60 %.',
+          light: 'Sol directe durant diverses hores.',
+          soil: 'Fèrtil, profund, ric en matèria orgànica i ben drenat.',
+          watering: 'Regular, mantenint una certa humitat sense provocar entollaments.',
+          summary: "Col·loca'l en un jardí o terrassa molt assolellada, preferiblement en una zona oberta on rebi llum durant pràcticament tot el dia."
+        },
+        en: {
+          temperature: '18-30 °C.',
+          humidity: '40-60%.',
+          light: 'Direct sunlight for several hours.',
+          soil: 'Fertile, deep, organic-rich and well-drained soil.',
+          watering: 'Regular watering, maintaining slight moisture without waterlogging.',
+          summary: 'Place it in a sunny garden or terrace, preferably in an open area where it receives sunlight throughout most of the day.'
+        },
+        ar: {
+          temperature: '18-30 درجة مئوية.',
+          humidity: '40-60%.',
+          light: 'أشعة الشمس المباشرة لعدة ساعات.',
+          soil: 'تربة خصبة وعميقة وغنية بالمواد العضوية وجيدة التصريف.',
+          watering: 'ري منتظم مع الحفاظ على رطوبة خفيفة دون تجمع المياه.',
+          summary: 'ضعه في حديقة أو شرفة مشمسة، ويفضل في مكان مفتوح يتعرض لأشعة الشمس معظم ساعات النهار.'
+        }
+      },
+      careGuide: {
+        es: {
+          light: {
+            requirement: 'Sol directo y abundante.',
+            placement: 'Colócalo en un jardín o terraza muy soleada, preferiblemente en una zona abierta donde reciba luz durante prácticamente todo el día.'
+          },
+          watering: {
+            frequency: 'Riega cada 2-4 días durante los periodos cálidos, aumentando la frecuencia si el suelo se seca rápidamente.',
+            amount: 'Proporciona agua suficiente para humedecer la zona de las raíces.',
+            tips: 'Evita mojar constantemente las hojas y provocar encharcamientos.'
+          },
+          temperature: {
+            ideal: '18-30 °C.',
+            min: 'Mínimo: 5 °C — Máximo: 38 °C. Las heladas y el frío prolongado perjudican su crecimiento.'
+          },
+          humidity: {
+            percentage: 'Moderada, entre el 40 % y el 60 %.',
+            advice: 'Mantén una ventilación adecuada y evita el exceso de humedad en el suelo, especialmente durante periodos de lluvias frecuentes.'
+          },
+          soil: {
+            type: 'Prefiere suelos profundos, fértiles y ricos en materia orgánica, con nutrientes suficientes para desarrollar tallos robustos.',
+            drainage: 'Necesita un drenaje eficiente que permita evacuar el agua sobrante y evite la acumulación de humedad alrededor de las raíces.'
+          },
+          fertilizer: {
+            frequency: 'Abona durante el crecimiento activo cada 4-6 semanas si el suelo necesita nutrientes adicionales.',
+            type: 'Utiliza fertilizante equilibrado, moderado en nitrógeno y con suficiente fósforo y potasio.'
+          },
+          pruning: {
+            season: 'No necesita poda habitual. Retira flores marchitas y tallos secos al finalizar el ciclo.',
+            technique: 'Utiliza tijeras limpias para eliminar partes deterioradas. Conserva las flores si deseas recoger semillas.'
+          },
+          seasonalAdvice: {
+            spring: 'Siembra después de las heladas, elige una ubicación soleada y mantén la tierra ligeramente húmeda durante la germinación.',
+            summer: 'Vigila la humedad del suelo, especialmente durante las olas de calor, y proporciona agua regularmente durante la floración.',
+            autumn: 'Recoge las semillas cuando el capítulo floral esté seco y conserva algunas para futuras siembras.',
+            winter: 'Al ser anual, normalmente completa su ciclo. Retira los restos secos y prepara el terreno para la siguiente temporada.'
+          },
+          commonIssues: [
+            '¿Por qué se inclina? Puede orientarse hacia la luz o inclinarse por el peso de la flor.',
+            '¿Por qué amarillean las hojas? Puede deberse al exceso de agua o a una carencia de nutrientes.',
+            '¿Por qué no florece? Puede necesitar más luz solar o encontrarse todavía en crecimiento.',
+            '¿Por qué se marchita? El calor extremo o la falta de agua pueden provocar marchitamiento.'
+          ],
+          precautions: 'Humanos: Generalmente segura. Sus semillas son comestibles cuando están correctamente preparadas. Mascotas: Generalmente no tóxica para perros y gatos, aunque una ingestión excesiva puede provocar molestias digestivas.'
+        },
+        ca: {
+          light: {
+            requirement: 'Sol directe i abundant.',
+            placement: "Col·loca'l en un jardí o terrassa molt assolellada, preferiblement en una zona oberta on rebi llum durant pràcticament tot el dia."
+          },
+          watering: {
+            frequency: "Rega cada 2-4 dies durant els períodes càlids, augmentant la freqüència si el sòl s'asseca ràpidament.",
+            amount: 'Proporciona aigua suficient per humitejar la zona de les arrels.',
+            tips: 'Evita els entollaments.'
+          },
+          temperature: {
+            ideal: '18-30 °C.',
+            min: 'Mínim: 5 °C — Màxim: 38 °C. Les gelades i el fred prolongat perjudiquen el creixement.'
+          },
+          humidity: {
+            percentage: 'Moderada, entre el 40 % i el 60 %.',
+            advice: "Mantén una ventilació adequada i evita l'excés d'humitat al sòl, especialment durant els períodes de pluges freqüents."
+          },
+          soil: {
+            type: 'Prefereix sòls profunds, fèrtils i rics en matèria orgànica, amb nutrients suficients per desenvolupar tiges robustes.',
+            drainage: "Necessita un drenatge eficient que permeti evacuar l'aigua sobrant i eviti l'acumulació d'humitat al voltant de les arrels."
+          },
+          fertilizer: {
+            frequency: 'Adoba durant el creixement actiu cada 4-6 setmanes si el sòl necessita nutrients addicionals.',
+            type: 'Utilitza fertilitzant equilibrat, moderat en nitrogen i amb prou fòsfor i potassi.'
+          },
+          pruning: {
+            season: 'No necessita poda habitual. Retira les flors marcides i les tiges seques quan finalitzi el cicle.',
+            technique: 'Utilitza tisores netes per eliminar les parts deteriorades. Conserva les flors si vols recollir llavors.'
+          },
+          seasonalAdvice: {
+            spring: 'Sembra després de les gelades, tria una ubicació assolellada i mantén la terra lleugerament humida durant la germinació.',
+            summer: 'Vigila la humitat del sòl, especialment durant les onades de calor, i proporciona aigua regularment durant la floració.',
+            autumn: 'Recull les llavors quan el capítol floral estigui sec i en conserva algunes per a futures sembres.',
+            winter: 'Com que és anual, normalment completa el seu cicle. Retira les restes seques i prepara el terreny per a la temporada següent.'
+          },
+          commonIssues: [
+            "Per què s'inclina? Pot orientar-se cap a la llum o inclinar-se pel pes de la flor.",
+            "Per què groguegen les fulles? Pot ser per excés d'aigua o per manca de nutrients.",
+            'Per què no floreix? Pot necessitar més llum solar o encara estar creixent.',
+            "Per què es marceix? La calor extrema o la falta d'aigua poden provocar marciment."
+          ],
+          precautions: 'Humans: Generalment és segura. Les llavors són comestibles quan estan preparades correctament. Mascotes: Generalment no és tòxica per als gossos i gats, tot i que una ingestió excessiva pot provocar molèsties digestives.'
+        },
+        en: {
+          light: {
+            requirement: 'Abundant direct sunlight.',
+            placement: 'Place it in a sunny garden or terrace, preferably in an open area where it receives sunlight throughout most of the day.'
+          },
+          watering: {
+            frequency: 'Water every 2-4 days during warm periods, increasing frequency if the soil dries out quickly.',
+            amount: 'Provide enough water to moisten the root zone.',
+            tips: 'Avoid constantly wet leaves and waterlogged soil.'
+          },
+          temperature: {
+            ideal: '18-30 °C.',
+            min: 'Minimum: 5 °C — Maximum: 38 °C. Frost and prolonged cold temperatures can damage growth.'
+          },
+          humidity: {
+            percentage: 'Moderate, between 40% and 60%.',
+            advice: 'Maintain good ventilation and avoid excessive soil moisture, especially during periods of frequent rainfall.'
+          },
+          soil: {
+            type: 'Prefers deep, fertile soil rich in organic matter, with sufficient nutrients to support strong stem development.',
+            drainage: 'Requires efficient drainage to remove excess water and prevent moisture from accumulating around the roots.'
+          },
+          fertilizer: {
+            frequency: 'Feed during active growth every 4-6 weeks if the soil needs additional nutrients.',
+            type: 'Use a balanced fertilizer with moderate nitrogen and sufficient phosphorus and potassium.'
+          },
+          pruning: {
+            season: 'Regular pruning is unnecessary. Remove faded flower heads and dry stems when the life cycle ends.',
+            technique: 'Use clean pruning shears to remove damaged parts. Keep flower heads if you want to collect seeds.'
+          },
+          seasonalAdvice: {
+            spring: 'Sow after the last frost, choose a sunny location and keep the soil slightly moist during germination.',
+            summer: 'Monitor soil moisture, especially during heatwaves, and water regularly while the plant is flowering.',
+            autumn: 'Collect seeds once the flower head has dried and save some for future planting.',
+            winter: 'As an annual plant, it usually completes its life cycle. Remove dry remains and prepare the soil for the next season.'
+          },
+          commonIssues: [
+            'Why is it leaning? It may be following sunlight or bending under the weight of its flower head.',
+            'Why are its leaves yellowing? Excess water or nutrient deficiencies may be responsible.',
+            'Why is it not flowering? It may need more sunlight or may still be developing.',
+            'Why is it wilting? Extreme heat or insufficient water can cause wilting.'
+          ],
+          precautions: 'Humans: Generally safe. Its seeds are edible when properly prepared. Pets: Generally non-toxic to dogs and cats, although excessive ingestion may cause digestive discomfort.'
+        },
+        ar: {
+          light: {
+            requirement: 'أشعة شمس مباشرة ووفيرة.',
+            placement: 'ضعه في حديقة أو شرفة مشمسة، ويفضل في مكان مفتوح يتعرض لأشعة الشمس معظم ساعات النهار.'
+          },
+          watering: {
+            frequency: 'اسقه كل 2-4 أيام خلال الفترات الدافئة، وزد التكرار إذا جفت التربة بسرعة.',
+            amount: 'وفر كمية كافية لترطيب منطقة الجذور.',
+            tips: 'وتجنب تشبع التربة بالماء باستمرار.'
+          },
+          temperature: {
+            ideal: '18-30 درجة مئوية.',
+            min: 'الحد الأدنى 5 درجات — الحد الأقصى 38 درجة. قد يؤدي الصقيع والبرد الطويل إلى إتلاف النبات.'
+          },
+          humidity: {
+            percentage: 'معتدلة، بين 40% و60%.',
+            advice: 'حافظ على تهوية جيدة وتجنب الرطوبة الزائدة في التربة، خاصة خلال فترات الأمطار المتكررة.'
+          },
+          soil: {
+            type: 'يفضل التربة العميقة والخصبة والغنية بالمواد العضوية والعناصر الغذائية اللازمة لنمو السيقان القوية.',
+            drainage: 'يحتاج إلى تصريف فعال يسمح بخروج المياه الزائدة ويمنع تراكم الرطوبة حول الجذور.'
+          },
+          fertilizer: {
+            frequency: 'أضف السماد خلال فترة النمو النشط كل 4-6 أسابيع إذا احتاجت التربة إلى عناصر إضافية.',
+            type: 'استخدم سمادًا متوازنًا يحتوي على النيتروجين والفوسفور والبوتاسيوم بنسب مناسبة.'
+          },
+          pruning: {
+            season: 'لا يحتاج إلى تقليم منتظم. أزل الأزهار الذابلة والسيقان الجافة بعد انتهاء دورة حياته.',
+            technique: 'استخدم مقصًا نظيفًا لإزالة الأجزاء التالفة، واحتفظ برؤوس الأزهار إذا كنت ترغب في جمع البذور.'
+          },
+          seasonalAdvice: {
+            spring: 'ازرعه بعد انتهاء الصقيع، واختر مكانًا مشمسًا وحافظ على رطوبة التربة قليلًا أثناء الإنبات.',
+            summer: 'راقب رطوبة التربة، خاصة أثناء موجات الحر، واسقه بانتظام خلال فترة الإزهار.',
+            autumn: 'اجمع البذور عندما تجف الزهرة واحتفظ ببعضها للزراعة في الموسم القادم.',
+            winter: 'يكمل النبات الحولي دورة حياته عادةً. أزل البقايا الجافة وجهز التربة للموسم التالي.'
+          },
+          commonIssues: [
+            'لماذا يميل النبات؟ قد يتجه نحو الضوء أو ينحني بسبب وزن الزهرة.',
+            'لماذا تصفر الأوراق؟ قد يكون السبب زيادة الماء أو نقص العناصر الغذائية.',
+            'لماذا لا يزهر؟ قد يحتاج إلى مزيد من ضوء الشمس أو أنه لا يزال في مرحلة النمو.',
+            'لماذا يذبل؟ قد تسبب الحرارة الشديدة أو قلة الماء ذبول النبات.'
+          ],
+          precautions: 'البشر: آمن عمومًا، ويمكن تناول بذوره بعد تحضيرها بطريقة مناسبة. الحيوانات الأليفة: غير سام عادةً للكلاب والقطط، لكن تناوله بكميات كبيرة قد يسبب اضطرابات هضمية.'
+        }
+      }
     }
   },
 
@@ -419,10 +738,10 @@ export const TEACHABLE_BOTANICAL_PROFILES: Record<string, SpeciesProfile> = {
     scientificName: 'Cactaceae',
     family: 'Cactaceae',
     origin: {
-      es: 'Continente americano',
-      ca: 'Continent americà',
-      en: 'The Americas',
-      ar: 'القارة الأمريكية'
+      es: 'Originarios principalmente de América, especialmente de regiones áridas de México y Estados Unidos, como el desierto de Sonora.',
+      ca: "Originaris principalment d'Amèrica, especialment de regions àrides de Mèxic i els Estats Units, com el desert de Sonora.",
+      en: 'Deserts and arid regions of the Americas',
+      ar: 'الصحاري والمناطق القاحلة في القارة الأمريكية'
     },
     category: {
       es: 'Suculentas',
@@ -436,9 +755,21 @@ export const TEACHABLE_BOTANICAL_PROFILES: Record<string, SpeciesProfile> = {
       en: ['Succulents', 'Low Watering', 'Resilient', 'Indoor / Outdoor'],
       ar: ['عصاريات', 'ري قليل', 'مقاوم', 'داخلي / خارجي']
     },
+    plantType: {
+      es: 'Suculenta.',
+      ca: 'Suculenta.',
+      en: 'Succulent.',
+      ar: 'عصاري.'
+    },
+    lifeCycle: {
+      es: 'Perenne.',
+      ca: 'Perenne.',
+      en: 'Perennial.',
+      ar: 'معمر.'
+    },
     size: {
-      es: '10 cm a más de 1 metro (según especie)',
-      ca: '10 cm a més d\'1 metre (segons espècie)',
+      es: 'Desde pocos centímetros hasta más de 12 metros, según la especie.',
+      ca: "Des de pocs centímetres fins a més de 12 metres, segons l'espècie.",
       en: '10 cm to over 1 meter (species dependent)',
       ar: '10 سم إلى أكثر من متر حسب النوع'
     },
@@ -449,20 +780,20 @@ export const TEACHABLE_BOTANICAL_PROFILES: Record<string, SpeciesProfile> = {
       ar: 'مكان داخلي شديد الإضاءة أو خارجي مشمس'
     },
     description: {
-      es: 'Grupo de plantas suculentas originarias principalmente del continente americano. Sus tallos suelen almacenar agua y muchas especies presentan espinas que sustituyen funcionalmente a las hojas.',
-      ca: 'Grup de plantes suculentes originàries principalment del continent americà. Les seves tiges emmagatzemen aigua i les espines substitueixen les fulles.',
+      es: 'Los cactus son plantas suculentas adaptadas a ambientes secos. Almacenan agua en sus tallos carnosos y muchas especies presentan espinas en lugar de hojas. Su crecimiento suele ser lento y algunas variedades producen flores de colores muy llamativos.',
+      ca: 'Els cactus són plantes suculentes adaptades als ambients secs. Emmagatzemen aigua a les tiges carnoses i moltes espècies presenten espines en lloc de fulles. El seu creixement sol ser lent i algunes varietats produeixen flors de colors molt vistosos.',
       en: 'A group of succulent plants native primarily to the Americas. Their stems store water, and many species bear protective spines replacing leaves.',
       ar: 'مجموعة من النباتات العصارية موطنها الأصلي القارة الأمريكية، تخزن الماء في سيقانها وتحمل أشواكاً واقية تحل محل الأوراق.'
     },
     care: {
       light: {
         es: {
-          title: 'Mucha Luz y Sol',
-          desc: 'La mayoría necesita mucha luz y algunas especies toleran el sol directo. La exposición debe adaptarse a la especie concreta.'
+          title: 'Luz Solar Directa',
+          desc: 'Necesitan mucha luz. La exposición al sol directo depende de la especie y debe adaptarse progresivamente.'
         },
         ca: {
-          title: 'Molta Llum i Sol',
-          desc: 'La majoria necessita molta llum i algunes toleren sol directe adaptat a l\'espècie.'
+          title: 'Llum Solar Directa',
+          desc: "Necessiten molta llum. L'exposició al sol directe depèn de l'espècie i s'ha d'adaptar progressivament."
         },
         en: {
           title: 'High Light & Direct Sun',
@@ -475,12 +806,12 @@ export const TEACHABLE_BOTANICAL_PROFILES: Record<string, SpeciesProfile> = {
       },
       watering: {
         es: {
-          title: 'Riego Abundante pero Espaciado',
-          desc: 'Regar abundantemente pero con poca frecuencia, dejando que el sustrato se seque completamente antes del siguiente riego. Reducir considerablemente el riego durante el invierno.'
+          title: 'Riego Escaso',
+          desc: 'Regar únicamente cuando el sustrato esté completamente seco. Reducir el riego durante el invierno.'
         },
         ca: {
-          title: 'Reg Abundant però Espaiat',
-          desc: 'Regar abundantment amb poca freqüència, deixant assecar del tot el substrat abans del següent reg. Reduir molt a l\'hivern.'
+          title: 'Reg Escàs',
+          desc: "Rega només quan el substrat estigui completament sec. Redueix el reg durant l'hivern."
         },
         en: {
           title: 'Deep but Infrequent',
@@ -493,12 +824,12 @@ export const TEACHABLE_BOTANICAL_PROFILES: Record<string, SpeciesProfile> = {
       },
       temperature: {
         es: {
-          title: 'Cálido y Ventilado',
-          desc: 'Muchas especies se desarrollan bien entre 18 y 30 °C. La resistencia al frío varía mucho según el cactus.'
+          title: 'Cálida',
+          desc: 'Generalmente crecen bien entre 18 y 30 °C, aunque su resistencia al frío depende de la especie.'
         },
         ca: {
-          title: 'Càlid i Ventilat',
-          desc: 'Moltes espècies creixen bé entre 18 i 30 °C. La resistència al fred varia segons l\'espècie.'
+          title: 'Càlida',
+          desc: "Generalment creixen bé entre 18 i 30 °C, tot i que la resistència al fred depèn de l'espècie."
         },
         en: {
           title: 'Warm Climate',
@@ -510,32 +841,50 @@ export const TEACHABLE_BOTANICAL_PROFILES: Record<string, SpeciesProfile> = {
         }
       },
       humidity: {
-        es: 'Generalmente prefieren ambientes secos o con humedad moderada y buena ventilación.',
-        ca: 'Prefereixen ambients secs o amb humitat moderada i bona ventilació.',
+        es: 'Baja, entre el 20 % y el 40 %.',
+        ca: 'Baixa, entre el 20 % i el 40 %.',
         en: 'Generally prefer dry environments or moderate humidity with good ventilation.',
         ar: 'تفضل عموماً الأجواء الجافة أو المعتدلة الرطوبة مع تهوية ممتازة.'
       },
       soil: {
-        es: 'Sustrato mineral muy drenante, específico para cactus, con arena gruesa, piedra pómez o perlita.',
-        ca: 'Substrat mineral molt drenant, específic per a cactus, amb sorra gruixuda o perlita.',
+        es: 'Sustrato mineral, arenoso y muy bien drenado.',
+        ca: 'Substrat mineral, sorrenc i molt ben drenat.',
         en: 'Highly draining mineral substrate formulated for cacti with coarse sand, pumice, or perlite.',
         ar: 'تربة معدنية عالية التصريف خاصة بالصبار مضاف إليها رمل خشن أو بيرلايت.'
       }
     },
     characteristics: {
+      approximateHeight: {
+        es: 'Desde pocos centímetros hasta más de 12 metros, según la especie.',
+        ca: "Des de pocs centímetres fins a més de 12 metres, segons l'espècie.",
+        en: '10 cm to over 1 meter (species dependent)',
+        ar: '10 سم إلى أكثر من متر حسب النوع'
+      },
+      leafColor: {
+        es: 'Generalmente no presentan hojas verdaderas; sus espinas pueden ser blancas, amarillas o marrones.',
+        ca: 'Generalment no presenten fulles veritables; les espines poden ser blanques, grogues o marrons.',
+        en: 'Spines white, yellow, or brown.',
+        ar: 'أشواك بيضاء أو صفراء أو بنية.'
+      },
       leafType: {
-        es: 'Espinas modificadas organizadas en areolas con fotosíntesis caulinar',
-        ca: 'Espines modificades en arèoles amb fotosíntesi a la tija',
+        es: 'Hojas transformadas en espinas; tallos carnosos, verdes y frecuentemente columnares.',
+        ca: 'Fulles transformades en espines; tiges carnoses, verdes i sovint columnars.',
         en: 'Modified spines growing from areoles; stem carries out photosynthesis',
         ar: 'أشواك متحورة نامية من هالات خاصة مع تمثيل ضوئي عبر الساق'
+      },
+      plantingSeason: {
+        es: 'Primavera o principios de verano.',
+        ca: "Primavera o principi d'estiu.",
+        en: 'Spring or early summer.',
+        ar: 'الربيع أو أوائل الصيف.'
       }
     },
     toxicity: {
       isToxicToPets: true,
       isToxicToHumans: false,
       details: {
-        es: 'La toxicidad depende de la especie. Algunos cactus presentan espinas que pueden causar lesiones; no se debe asumir que todos son seguros para mascotas.',
-        ca: 'La toxicitat depèn de l\'espècie. Les espines poden causar ferides mecàniques; vigilar amb animals de companyia.',
+        es: 'Humanos: Generalmente no son tóxicos, pero las espinas pueden causar lesiones. No ingerir especies desconocidas. Mascotas: La toxicidad depende de la especie. Las espinas pueden causar lesiones y algunas variedades pueden provocar molestias si se ingieren.',
+        ca: "Humans: Generalment no són tòxics, però les espines poden provocar lesions. No ingereixis espècies desconegudes. Mascotes: La toxicitat depèn de l'espècie. Les espines poden causar lesions i algunes varietats poden provocar molèsties si s'ingereixen.",
         en: 'Toxicity depends on the species. Mechanical injury from spines is common; do not assume all are safe for pets.',
         ar: 'تعتمد السمية على النوع، وتشكل الأشواك خطراً للإصابات الميكانيكية للحيوانات الأليفة.'
       }
@@ -548,11 +897,10 @@ export const TEACHABLE_BOTANICAL_PROFILES: Record<string, SpeciesProfile> = {
     },
     curiosities: {
       es: [
-        'Los cactus pueden almacenar grandes cantidades de agua en sus tejidos para sobrevivir a periodos prolongados de sequía.',
-        'Utilizan el metabolismo ácido de las crasuláceas (CAM) para abrir estomas de noche y reducir la transpiración.'
+        'Almacenan agua en sus tallos carnosos y muchas especies presentan espinas en lugar de hojas.'
       ],
       ca: [
-        'Poden emmagatzemar grans quantitats d\'aigua als teixits per sobreviure a la sequera.'
+        "Emmagatzemen aigua a les tiges carnoses i moltes espècies presenten espines en lloc de fulles."
       ],
       en: [
         'Cacti store massive reserves of water in their succulent stem tissues to withstand prolonged drought.'
@@ -560,6 +908,256 @@ export const TEACHABLE_BOTANICAL_PROFILES: Record<string, SpeciesProfile> = {
       ar: [
         'تستطيع نباتات الصبار تخزين كميات هائلة من الماء في أنسجتها للبقاء خلال فترات الجفاف الطويلة.'
       ]
+    },
+    careTools: {
+      lightMeter: {
+        es: {
+          hoursOfLight: '6-8 horas de luz abundante, según la especie.',
+          exposureType: 'Sol directo o luz muy brillante.',
+          adequateIntensity: 'Alta, aproximadamente 3.000-20.000 lux en interior; mayor en exterior.',
+          recommendation: 'Colócalo junto a una ventana muy luminosa o en el exterior, acostumbrándolo gradualmente al sol directo para evitar quemaduras.'
+        },
+        ca: {
+          hoursOfLight: "6-8 hores de llum abundant, segons l'espècie.",
+          exposureType: 'Sol directe o llum molt intensa.',
+          adequateIntensity: "Alta, aproximadament 3.000-20.000 lux en interiors; més a l'exterior.",
+          recommendation: "Col·loca'l al costat d'una finestra molt lluminosa o a l'exterior, acostumant-lo gradualment al sol directe per evitar cremades."
+        },
+        en: {
+          hoursOfLight: '6-8 hours daily.',
+          exposureType: 'Direct sun or very bright light.',
+          adequateIntensity: 'High, approximately 3,000-20,000 lux indoors.',
+          recommendation: 'Place on a bright sunny window or patio, acclimating gradually to direct sun.'
+        },
+        ar: {
+          hoursOfLight: '6-8 ساعات يومياً.',
+          exposureType: 'شمس مباشرة أو ضوء ساطع جداً.',
+          adequateIntensity: 'عالية، حوالي 3,000-20,000 لوكس.',
+          recommendation: 'ضعه بجانب نافذة مشمسة مع تعويده تدريجياً على الشمس المباشرة.'
+        }
+      },
+      wateringCalc: {
+        es: {
+          wateringFrequency: 'Cada 2-3 semanas en verano y cada 4-6 semanas en invierno, orientativamente.',
+          wateringAmount: '100-200 ml para una maceta pequeña; ajustar al tamaño y comprobar que el sustrato esté seco.',
+          recommendation: 'Humedece el sustrato y deja escurrir completamente el agua. No dejes agua acumulada en el plato de la maceta.'
+        },
+        ca: {
+          wateringFrequency: "Cada 2-3 setmanes a l'estiu i cada 4-6 setmanes a l'hivern, orientativament.",
+          wateringAmount: '100-200 ml per a un test petit; ajusta-ho a la mida i comprova que el substrat estigui sec.',
+          recommendation: "Humiteja el substrat i deixa que l'aigua sobrant s'escorri completament. No deixis aigua acumulada al plat del test."
+        },
+        en: {
+          wateringFrequency: 'Every 2-3 weeks in summer and every 4-6 weeks in winter.',
+          wateringAmount: '100-200 ml for a small pot; check that soil is completely dry.',
+          recommendation: 'Soak substrate and allow all excess water to drain completely.'
+        },
+        ar: {
+          wateringFrequency: 'كل 2-3 أسابيع في الصيف وكل 4-6 أسابيع في الشتاء.',
+          wateringAmount: '100-200 مل للأصيص الصغير مع التأكد من جفاف التربة.',
+          recommendation: 'رطب التربة واترك الماء الزائد يتصرف تماماً.'
+        }
+      },
+      idealConditions: {
+        es: {
+          temperature: '15-30 °C.',
+          humidity: '20-40 %.',
+          light: 'Luz solar directa o muy brillante.',
+          soil: 'Sustrato mineral, arenoso y muy bien drenado.',
+          watering: 'Escaso, solo cuando el sustrato esté completamente seco.',
+          summary: 'Colócalo junto a una ventana muy luminosa o en el exterior, acostumbrándolo gradualmente al sol directo para evitar quemaduras.'
+        },
+        ca: {
+          temperature: '15-30 °C.',
+          humidity: '20-40 %.',
+          light: 'Llum solar directa o molt intensa.',
+          soil: 'Substrat mineral, sorrenc i molt ben drenat.',
+          watering: 'Escàs, només quan el substrat estigui completament sec.',
+          summary: "Col·loca'l al costat d'una finestra molt lluminosa o a l'exterior, acostumant-lo gradualment al sol directe per evitar cremades."
+        },
+        en: {
+          temperature: '15-30 °C.',
+          humidity: '20-40%.',
+          light: 'Direct or very bright sunlight.',
+          soil: 'Mineral, sandy, well-draining soil.',
+          watering: 'Sparse, only when soil is completely dry.',
+          summary: 'Provide bright light, dry airflow, and soak only when completely dry.'
+        },
+        ar: {
+          temperature: '15-30 درجة مئوية.',
+          humidity: '20-40%.',
+          light: 'ضوء شمس مباشر أو ساطع جداً.',
+          soil: 'تربة معدنية رملية جيدة التصريف.',
+          watering: 'قليل، فقط عندما تجف التربة تماماً.',
+          summary: 'ضعه في إضاءة قوية وتهوية جافة مع ري متباعد.'
+        }
+      },
+      careGuide: {
+        es: {
+          light: {
+            requirement: 'Luz intensa y abundante.',
+            placement: 'Colócalo junto a una ventana muy luminosa o en el exterior, acostumbrándolo gradualmente al sol directo para evitar quemaduras.'
+          },
+          watering: {
+            frequency: 'Riega cada 2-3 semanas en verano y reduce considerablemente el riego durante el invierno, según la especie.',
+            amount: 'Humedece el sustrato y deja escurrir completamente el agua.',
+            tips: 'No dejes agua acumulada en el plato de la maceta.'
+          },
+          temperature: {
+            ideal: '18-28 °C.',
+            min: 'Mínimo: 5 °C — Máximo: 40 °C. La tolerancia al frío depende de la especie; evita heladas en cactus tropicales.'
+          },
+          humidity: {
+            percentage: 'Baja, entre el 20 % y el 40 %.',
+            advice: 'No pulverices agua sobre el cuerpo ni las espinas, ya que la humedad persistente favorece los hongos. Mantén un ambiente ventilado.'
+          },
+          soil: {
+            type: 'Utiliza un sustrato mineral para cactus, con arena gruesa, piedra pómez o perlita que facilite la aireación de las raíces.',
+            drainage: 'Necesita un drenaje excelente. La maceta debe tener agujeros y no debe acumularse agua alrededor de las raíces.'
+          },
+          fertilizer: {
+            frequency: 'Abona cada 4-6 semanas durante el crecimiento activo, normalmente en primavera y verano.',
+            type: 'Utiliza fertilizante específico para cactus, diluido y con bajo contenido de nitrógeno.'
+          },
+          pruning: {
+            season: 'No necesita poda habitual. Retira únicamente partes dañadas o enfermas durante el crecimiento activo.',
+            technique: 'Utiliza herramientas limpias y guantes resistentes. Evita manipular directamente las espinas y no cortes tejido sano innecesariamente.'
+          },
+          seasonalAdvice: {
+            spring: 'Aumenta progresivamente el riego y la exposición solar. Trasplanta si la maceta está llena de raíces.',
+            summer: 'Mantén una iluminación abundante y riega únicamente cuando el sustrato esté completamente seco.',
+            autumn: 'Reduce gradualmente el riego y prepara la planta para su periodo de reposo.',
+            winter: 'Riega muy poco y protégelo de las heladas, especialmente si pertenece a una especie sensible al frío.'
+          },
+          commonIssues: [
+            '¿Por qué se arruga? Puede indicar falta de agua o raíces dañadas.',
+            '¿Por qué se vuelve blando? Generalmente es señal de exceso de humedad y posible pudrición.',
+            '¿Por qué cambia de color? Puede deberse a quemaduras solares, frío o estrés.',
+            '¿Por qué no crece? Muchos cactus tienen un crecimiento naturalmente lento.'
+          ],
+          precautions: 'Humanos: Generalmente no son tóxicos, pero las espinas pueden causar lesiones. No ingerir especies desconocidas. Mascotas: La toxicidad depende de la especie. Las espinas pueden causar lesiones y algunas variedades pueden provocar molestias si se ingieren.'
+        },
+        ca: {
+          light: {
+            requirement: 'Llum intensa i abundant.',
+            placement: "Col·loca'l al costat d'una finestra molt lluminosa o a l'exterior, acostumant-lo gradualment al sol directe per evitar cremades."
+          },
+          watering: {
+            frequency: "Rega cada 2-3 setmanes a l'estiu i redueix considerablement el reg durant l'hivern, segons l'espècie.",
+            amount: "Humiteja el substrat i deixa que l'aigua sobrant s'escorri completament.",
+            tips: 'No deixis aigua acumulada al plat del test.'
+          },
+          temperature: {
+            ideal: '18-28 °C.',
+            min: "Mínim: 5 °C — Màxim: 40 °C. La tolerància al fred depèn de l'espècie; evita les gelades en cactus tropicals."
+          },
+          humidity: {
+            percentage: 'Baixa, entre el 20 % i el 40 %.',
+            advice: 'No polvoritzis aigua sobre el cos ni les espines, perquè la humitat persistent afavoreix els fongs. Mantén un ambient ventilat.'
+          },
+          soil: {
+            type: 'Substrat mineral per a cactus amb sorra gruixuda o perlita.',
+            drainage: 'Drenatge excel·lent amb forats al test per evitar acumulació d’aigua.'
+          },
+          fertilizer: {
+            frequency: 'Cada 4-6 setmanes a la primavera i estiu.',
+            type: 'Fertilitzant específic per a cactus baix en nitrogen.'
+          },
+          pruning: {
+            season: 'No necessita poda habitual; retira només parts danyades.',
+            technique: 'Utilitza guants resistents i eines netes.'
+          },
+          seasonalAdvice: {
+            spring: 'Augmenta progressivament el reg i la llum solar.',
+            summer: 'Mantén molta llum i rega només amb el substrat sec.',
+            autumn: 'Redueix gradualment el reg.',
+            winter: 'Rega molt poc i protegeix-lo de les gelades.'
+          },
+          commonIssues: [
+            "Es arruga: pot indicar falta d'aigua o arrels danyades.",
+            "Es torna tou: excés d'humitat o podridura."
+          ],
+          precautions: "Humans: Generalment no són tòxics, però les espines poden provocar lesions. No ingereixis espècies desconegudes. Mascotes: La toxicitat depèn de l'espècie. Les espines poden causar lesions i algunes varietats poden provocar molèsties si s'ingereixen."
+        },
+        en: {
+          light: {
+            requirement: 'Bright direct sun or intense light.',
+            placement: 'Place on a sunny windowsill or outdoor spot, acclimating gradually.'
+          },
+          watering: {
+            frequency: 'Every 2-3 weeks in summer and every 4-6 weeks in winter.',
+            amount: '100-200 ml for a small pot.',
+            tips: 'Let soil dry out completely before watering again.'
+          },
+          temperature: {
+            ideal: '18-28 °C.',
+            min: '15-30 °C.'
+          },
+          humidity: {
+            percentage: '20-40%.',
+            advice: 'Avoid misting; keep well ventilated.'
+          },
+          soil: {
+            type: 'Mineral, sandy cactus mix.',
+            drainage: 'Fast drainage is essential.'
+          },
+          fertilizer: {
+            frequency: 'Every 4-6 weeks during active spring/summer growth.',
+            type: 'Low-nitrogen cactus fertilizer.'
+          },
+          pruning: {
+            season: 'No regular pruning required.',
+            technique: 'Use gloves and clean tools if removing damaged tissue.'
+          },
+          seasonalAdvice: {
+            spring: 'Gradually increase sunlight and watering.',
+            summer: 'Provide abundant light; water only when soil is completely dry.',
+            autumn: 'Gradually reduce watering.',
+            winter: 'Water rarely and protect from frost.'
+          },
+          commonIssues: ['Softness indicates overwatering; shriveling indicates thirst.'],
+          precautions: 'Toxicity depends on species; watch out for sharp spines.'
+        },
+        ar: {
+          light: {
+            requirement: 'شمس مباشرة أو ضوء ساطع جداً.',
+            placement: 'ضعه بجانب نافذة مشمسة مع تعويده تدريجياً.'
+          },
+          watering: {
+            frequency: 'كل 2-3 أسابيع صيفاً وكل 4-6 أسابيع شتاءً.',
+            amount: '100-200 مل للأصيص الصغير.',
+            tips: 'اسقِ فقط عند جفاف التربة تماماً.'
+          },
+          temperature: {
+            ideal: '18-28 درجة مئوية.',
+            min: '15-30 درجة مئوية.'
+          },
+          humidity: {
+            percentage: '20-40%.',
+            advice: 'تجنب الرش بالماء وحافظ على تهوية جيدة.'
+          },
+          soil: {
+            type: 'تربة معدنية رملية للصبار.',
+            drainage: 'تصريف ممتاز ضروري لمنع التعفن.'
+          },
+          fertilizer: {
+            frequency: 'كل 4-6 أسابيع خلال النمو النشط.',
+            type: 'سماد خاص بالصبار منخفض النيتروجين.'
+          },
+          pruning: {
+            season: 'لا يحتاج لتقليم منتظم.',
+            technique: 'استخدم قفازات متينة وأدوات نظيفة عند إزالة الأجزاء التالفة.'
+          },
+          seasonalAdvice: {
+            spring: 'زد الإضاءة والري تدريجياً.',
+            summer: 'حافظ على إضاءة وفيرة ولا تسقِ إلا بعد جفاف التربة.',
+            autumn: 'قلل الري تدريجياً.',
+            winter: 'ري قليل جداً وحماية من الصقيع.'
+          },
+          commonIssues: ['الليونة تدل على زيادة الماء، والانكماش يدل على العطش.'],
+          precautions: 'تعتمد السمية على النوع؛ انتبه للأشواك الحادة.'
+        }
+      }
     }
   },
 
@@ -1835,6 +2433,33 @@ export const TEACHABLE_BOTANICAL_PROFILES: Record<string, SpeciesProfile> = {
 };
 
 /**
+ * Normaliza texto y resuelve la clave canónica de una de las 10 especies de Teachable Machine.
+ */
+export function matchTeachableSpeciesKey(classNameOrKey: string): string | null {
+  if (!classNameOrKey || typeof classNameOrKey !== 'string') return null;
+
+  const raw = classNameOrKey.trim();
+  const normalized = raw
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+
+  if (normalized.includes('girasol') || normalized.includes('gira-sol') || normalized.includes('sunflower') || normalized.includes('helianthus') || raw.includes('دوار الشمس')) return 'girasol';
+  if (normalized.includes('cactus') || normalized.includes('cactaceae') || raw.includes('صبار')) return 'cactus';
+  if (normalized.includes('albahaca') || normalized.includes('alfabrega') || normalized.includes('basil') || normalized.includes('ocimum') || raw.includes('ريحان')) return 'albahaca';
+  if (normalized.includes('hierbabuena') || normalized.includes('herba-sana') || normalized.includes('spearmint') || normalized.includes('mentha spicata') || raw.includes('نعناع')) return 'hierbabuena';
+  if (normalized.includes('margarita') || normalized.includes('margarida') || normalized.includes('daisy') || normalized.includes('bellis') || raw.includes('أقحوان')) return 'margarita';
+  if (normalized.includes('limonero') || normalized.includes('llimoner') || normalized.includes('lemon') || normalized.includes('citrus') || raw.includes('ليمون')) return 'limonero';
+  if (normalized.includes('lavanda') || normalized.includes('espigol') || normalized.includes('lavender') || normalized.includes('lavandula') || raw.includes('خزامى') || raw.includes('لافندر')) return 'lavanda';
+  if (normalized.includes('poto') || normalized.includes('potus') || normalized.includes('pothos') || normalized.includes('escindaps') || normalized.includes('epipremnum') || raw.includes('بوتس')) return 'poto';
+  if (normalized.includes('geranio') || normalized.includes('gerani') || normalized.includes('geranium') || normalized.includes('pelargonium') || raw.includes('جيرانيوم') || raw.includes('إبرة الراعي')) return 'geranio';
+  if (normalized.includes('aloe') || normalized.includes('vera') || raw.includes('ألوفيرا')) return 'aloe vera';
+
+  return null;
+}
+
+/**
  * Busca y construye una ficha PlantInfo adaptada al idioma actual
  * a partir del nombre o clave de clase de Teachable Machine.
  */
@@ -1843,26 +2468,7 @@ export function getTeachablePlantInfo(
   language: LanguageCode = 'es',
   confidencePercentage: number = 90
 ): PlantInfo | null {
-  if (!classNameOrKey) return null;
-
-  const normalized = classNameOrKey
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim();
-
-  let matchedKey: string | null = null;
-
-  if (normalized.includes('girasol') || normalized.includes('sunflower')) matchedKey = 'girasol';
-  else if (normalized.includes('cactus')) matchedKey = 'cactus';
-  else if (normalized.includes('albahaca') || normalized.includes('alfabrega') || normalized.includes('basil')) matchedKey = 'albahaca';
-  else if (normalized.includes('hierbabuena') || normalized.includes('herba-sana') || normalized.includes('menta') || normalized.includes('spearmint')) matchedKey = 'hierbabuena';
-  else if (normalized.includes('margarita') || normalized.includes('margarida') || normalized.includes('daisy')) matchedKey = 'margarita';
-  else if (normalized.includes('limonero') || normalized.includes('llimoner') || normalized.includes('lemon')) matchedKey = 'limonero';
-  else if (normalized.includes('lavanda') || normalized.includes('espigol') || normalized.includes('lavender')) matchedKey = 'lavanda';
-  else if (normalized.includes('poto') || normalized.includes('potus') || normalized.includes('pothos') || normalized.includes('escindaps')) matchedKey = 'poto';
-  else if (normalized.includes('geranio') || normalized.includes('gerani') || normalized.includes('geranium') || normalized.includes('pelargonium')) matchedKey = 'geranio';
-  else if (normalized.includes('aloe') || normalized.includes('vera')) matchedKey = 'aloe vera';
+  const matchedKey = matchTeachableSpeciesKey(classNameOrKey);
 
   if (!matchedKey || !TEACHABLE_BOTANICAL_PROFILES[matchedKey]) {
     return null;
@@ -1879,6 +2485,9 @@ export function getTeachablePlantInfo(
     tags: p.tags[langKey] || p.tags.es,
     family: p.family,
     origin: p.origin[langKey] || p.origin.es,
+    naturalHabitat: p.naturalHabitat ? (p.naturalHabitat[langKey] || p.naturalHabitat.es) : undefined,
+    plantType: p.plantType ? (p.plantType[langKey] || p.plantType.es) : undefined,
+    lifeCycle: p.lifeCycle ? (p.lifeCycle[langKey] || p.lifeCycle.es) : undefined,
     size: p.size[langKey] || p.size.es,
     location: p.location[langKey] || p.location.es,
     description: p.description[langKey] || p.description.es,
@@ -1896,15 +2505,128 @@ export function getTeachablePlantInfo(
       details: p.toxicity.details[langKey] || p.toxicity.details.es
     } : undefined,
     characteristics: {
-      approximateHeight: p.size[langKey] || p.size.es,
+      approximateHeight: p.characteristics.approximateHeight
+        ? (p.characteristics.approximateHeight[langKey] || p.characteristics.approximateHeight.es)
+        : (p.size[langKey] || p.size.es),
+      leafColor: p.characteristics.leafColor
+        ? (p.characteristics.leafColor[langKey] || p.characteristics.leafColor.es)
+        : undefined,
       leafType: p.characteristics.leafType[langKey] || p.characteristics.leafType.es,
-      flowerColor: p.characteristics.flowerColor ? (p.characteristics.flowerColor[langKey] || p.characteristics.flowerColor.es) : undefined
+      flowerColor: p.characteristics.flowerColor ? (p.characteristics.flowerColor[langKey] || p.characteristics.flowerColor.es) : undefined,
+      plantingSeason: p.characteristics.plantingSeason
+        ? (p.characteristics.plantingSeason[langKey] || p.characteristics.plantingSeason.es)
+        : undefined
     },
     curiosities: p.curiosities[langKey] || p.curiosities.es,
     imageUrl: '',
     isPlant: true,
     isCertain: true,
     confidencePercentage
+  };
+}
+
+/**
+ * Construye datos completos para las herramientas de Cuidados (Medidor de luz,
+ * Calculador de riego, Condiciones ideales y Guía de cuidados) en el idioma solicitado.
+ */
+export function getSpeciesCareToolsData(classNameOrKey: string, language: LanguageCode = 'es') {
+  const matchedKey = matchTeachableSpeciesKey(classNameOrKey);
+  if (!matchedKey || !TEACHABLE_BOTANICAL_PROFILES[matchedKey]) {
+    return null;
+  }
+
+  const p = TEACHABLE_BOTANICAL_PROFILES[matchedKey];
+  const langKey: LanguageCode = ['es', 'ca', 'en', 'ar'].includes(language) ? language : 'es';
+  const name = p.name[langKey] || p.name.es;
+
+  if (p.careTools) {
+    const lm = p.careTools.lightMeter[langKey] || p.careTools.lightMeter.es;
+    const wc = p.careTools.wateringCalc[langKey] || p.careTools.wateringCalc.es;
+    const ic = p.careTools.idealConditions[langKey] || p.careTools.idealConditions.es;
+    const cg = p.careTools.careGuide[langKey] || p.careTools.careGuide.es;
+
+    return {
+      id: p.id,
+      plantName: name,
+      scientificName: p.scientificName,
+      description: p.description[langKey] || p.description.es,
+      lightMeter: lm,
+      wateringCalc: wc,
+      idealConditions: ic,
+      careGuide: cg
+    };
+  }
+
+  // Fallback estructurado a partir de SpeciesProfile para especies aún pendientes de ampliar
+  const lightCare = p.care.light[langKey] || p.care.light.es;
+  const waterCare = p.care.watering[langKey] || p.care.watering.es;
+  const tempCare = p.care.temperature[langKey] || p.care.temperature.es;
+  const humidityText = (p.care.humidity?.[langKey] || p.care.humidity?.es || '').trim();
+  const soilText = (p.care.soil?.[langKey] || p.care.soil?.es || '').trim();
+  const toxicityText = (p.toxicity?.details?.[langKey] || p.toxicity?.details?.es || '').trim();
+
+  return {
+    id: p.id,
+    plantName: name,
+    scientificName: p.scientificName,
+    description: p.description[langKey] || p.description.es,
+    lightMeter: {
+      hoursOfLight: matchedKey === 'poto' ? '4-6 h/día' : '5-7 h/día',
+      exposureType: lightCare.title,
+      adequateIntensity: '2.500-15.000 lux',
+      recommendation: lightCare.desc
+    },
+    wateringCalc: {
+      wateringFrequency: waterCare.title,
+      wateringAmount: '150-400 ml',
+      recommendation: waterCare.desc
+    },
+    idealConditions: {
+      temperature: tempCare.desc,
+      humidity: humidityText,
+      light: lightCare.desc,
+      soil: soilText,
+      watering: waterCare.desc,
+      summary: p.location[langKey] || p.location.es
+    },
+    careGuide: {
+      light: {
+        requirement: lightCare.title,
+        placement: lightCare.desc
+      },
+      watering: {
+        frequency: waterCare.title,
+        amount: '150-400 ml',
+        tips: waterCare.desc
+      },
+      temperature: {
+        ideal: tempCare.desc
+      },
+      humidity: {
+        percentage: humidityText,
+        advice: p.location[langKey] || p.location.es
+      },
+      soil: {
+        type: soilText,
+        drainage: soilText
+      },
+      fertilizer: {
+        frequency: langKey === 'en' ? 'Every 4 weeks during spring and summer.' : langKey === 'ca' ? 'Cada 4 setmanes a la primavera i estiu.' : langKey === 'ar' ? 'كل 4 أسابيع في الربيع والصيف.' : 'Cada 4 semanas en primavera y verano.',
+        type: langKey === 'en' ? 'Balanced plant fertilizer.' : langKey === 'ca' ? 'Fertilitzant equilibrat.' : langKey === 'ar' ? 'سماد نباتي متوازن.' : 'Fertilizante equilibrado.'
+      },
+      pruning: {
+        season: langKey === 'en' ? 'Remove dry leaves and spent blooms.' : langKey === 'ca' ? 'Retirar fulles seques i flors marcides.' : langKey === 'ar' ? 'إزالة الأوراق الجافة والأزهار الذابلة.' : 'Retirar hojas secas y flores marchitas.',
+        technique: langKey === 'en' ? 'Use clean shears.' : langKey === 'ca' ? 'Utilitzar tisores netes.' : langKey === 'ar' ? 'استخدام مقص نظيف.' : 'Utilizar tijeras limpias.'
+      },
+      seasonalAdvice: {
+        spring: lightCare.desc,
+        summer: waterCare.desc,
+        autumn: tempCare.desc,
+        winter: tempCare.desc
+      },
+      commonIssues: p.curiosities[langKey] || p.curiosities.es,
+      precautions: toxicityText
+    }
   };
 }
 

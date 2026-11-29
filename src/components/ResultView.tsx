@@ -4,6 +4,7 @@ import { ClassificationResult } from '../types';
 import { addScanToHistory, toggleFavorite } from '../services/storageService';
 import { syncAddScan, syncToggleFavorite } from '../services/firestoreSync';
 import { useTranslation } from '../i18n/LanguageContext';
+import { getTeachablePlantInfo } from '../config/plantDatabase';
 import {
   getLocalizedCategory,
   getLocalizedSpeciesName,
@@ -37,8 +38,27 @@ export const ResultView: React.FC<ResultViewProps> = ({
   const [savedScanId, setSavedScanId] = useState<string | null>(initialScanId || null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const { topPrediction, allPredictions, isConfident, threshold, capturedImage, details } =
+  const { topPrediction, allPredictions, isConfident, threshold, capturedImage, details: rawDetails } =
     result;
+
+  const refreshedDetails = getTeachablePlantInfo(
+    rawDetails?.scientificName || rawDetails?.name || topPrediction?.className || '',
+    language,
+    rawDetails?.confidencePercentage ?? topPrediction?.percentage ?? 0
+  );
+
+  const details = refreshedDetails
+    ? {
+        ...rawDetails,
+        ...refreshedDetails,
+        imageUrl: rawDetails?.imageUrl || refreshedDetails.imageUrl,
+        confidencePercentage: rawDetails?.confidencePercentage ?? topPrediction?.percentage,
+        matchScore: rawDetails?.matchScore ?? topPrediction?.percentage,
+        isCertain: rawDetails?.isCertain ?? isConfident,
+        observedCharacteristics: rawDetails?.observedCharacteristics,
+        possibleAlternatives: rawDetails?.possibleAlternatives
+      }
+    : rawDetails;
 
   // Filtrar etiquetas y curiosidades para no mostrar jamás jerga técnica o Teachable Machine
   const sanitizedTags = (details.tags || [])
@@ -341,7 +361,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
                       <span className="material-symbols-outlined text-[18px]">potted_plant</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#191c1d]">
-                      Sustrato y Suelo
+                      {t('result.soilSubstrate')}
                     </h4>
                     <p className="text-[11px] text-[#3d4946] mt-1 leading-normal">
                       {safeCare.soil}
@@ -356,7 +376,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
                       <span className="material-symbols-outlined text-[18px]">humidity_mid</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#191c1d]">
-                      Humedad Ambiental
+                      {t('result.ambientHumidity')}
                     </h4>
                     <p className="text-[11px] text-[#3d4946] mt-1 leading-normal">
                       {safeCare.humidity}
@@ -375,7 +395,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
               <span className="material-symbols-outlined text-[#006b5e] text-[20px]">
                 eco
               </span>
-              Usos Habituales
+              {t('result.commonUses')}
             </h3>
             <p className="text-xs sm:text-sm text-[#3d4946] leading-relaxed">
               {details.commonUses}
@@ -610,7 +630,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
                           check_circle
                         </span>
                       )}
-                      {pred.className}
+                      {getLocalizedSpeciesName(pred.className, t, language)}
                     </span>
                     <span className="font-bold text-[#006b5e]">{pred.percentage}%</span>
                   </div>

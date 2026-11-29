@@ -1,6 +1,7 @@
 import React from 'react';
 import { PlantInfo } from '../types';
 import { useTranslation } from '../i18n/LanguageContext';
+import { getTeachablePlantInfo } from '../config/plantDatabase';
 import {
   getLocalizedCategory,
   getLocalizedSpeciesName,
@@ -15,11 +16,26 @@ interface PlantDetailModalProps {
 }
 
 export const PlantDetailModal: React.FC<PlantDetailModalProps> = ({
-  plant,
+  plant: rawPlant,
   onClose,
   onScanSimilar
 }) => {
   const { t, language } = useTranslation();
+
+  const refreshedPlant = getTeachablePlantInfo(
+    rawPlant?.scientificName || rawPlant?.name || '',
+    language,
+    rawPlant?.confidencePercentage ?? 90
+  );
+
+  const plant = refreshedPlant
+    ? {
+        ...rawPlant,
+        ...refreshedPlant,
+        imageUrl: rawPlant?.imageUrl || refreshedPlant.imageUrl,
+        confidencePercentage: rawPlant?.confidencePercentage ?? refreshedPlant.confidencePercentage
+      }
+    : rawPlant;
 
   const sanitizedTags = (plant.tags || [])
     .filter((tag) => !/teachable|machine|tensorflow|modelo|clasificador/i.test(tag))
@@ -157,7 +173,7 @@ export const PlantDetailModal: React.FC<PlantDetailModalProps> = ({
                   {safeCare.soil && (
                     <div className="p-3 rounded-xl bg-[#f2f4f5] sm:col-span-3">
                       <span className="text-[11px] font-bold text-[#191c1d] block">
-                        🌱 Sustrato y Suelo
+                        🌱 {t('result.soilSubstrate')}
                       </span>
                       <p className="text-[10px] text-[#3d4946] mt-0.5">{safeCare.soil}</p>
                     </div>
@@ -166,7 +182,7 @@ export const PlantDetailModal: React.FC<PlantDetailModalProps> = ({
                   {safeCare.humidity && (
                     <div className="p-3 rounded-xl bg-[#f2f4f5] sm:col-span-3">
                       <span className="text-[11px] font-bold text-[#191c1d] block">
-                        💨 Humedad Ambiental
+                        💨 {t('result.ambientHumidity')}
                       </span>
                       <p className="text-[10px] text-[#3d4946] mt-0.5">{safeCare.humidity}</p>
                     </div>
@@ -181,7 +197,7 @@ export const PlantDetailModal: React.FC<PlantDetailModalProps> = ({
             <div className="p-4 rounded-2xl bg-white border border-[#e1e3e4] ambient-shadow">
               <h3 className="text-xs font-bold text-[#191c1d] mb-1 flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-[#006b5e] text-[18px]">eco</span>
-                Usos Habituales
+                {t('result.commonUses')}
               </h3>
               <p className="text-xs text-[#3d4946] leading-relaxed">{plant.commonUses}</p>
             </div>

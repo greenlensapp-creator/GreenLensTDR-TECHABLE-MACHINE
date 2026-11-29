@@ -17,7 +17,7 @@ function normalizeStr(str: any): string {
  * Permite que nombres en español, catalán o inglés se traduzcan de manera nativa e inmediata al cambiar de idioma (por ej. a Árabe o Catalán).
  */
 const KNOWN_SPECIES_TRANSLATIONS: Record<string, Record<LanguageCode, string>> = {
-  // Girasol / Sunflower
+  // 1. Girasol / Sunflower
   girasol: {
     es: 'Girasol',
     ca: 'Gira-sol',
@@ -43,149 +43,247 @@ const KNOWN_SPECIES_TRANSLATIONS: Record<string, Record<LanguageCode, string>> =
     ar: 'دوار الشمس'
   },
 
-  // Monstera / Costilla de Adán
+  // 2. Cactus
+  cactus: {
+    es: 'Cactus',
+    ca: 'Cactus',
+    en: 'Cactus',
+    ar: 'صبار'
+  },
+  صبار: {
+    es: 'Cactus',
+    ca: 'Cactus',
+    en: 'Cactus',
+    ar: 'صبار'
+  },
+
+  // 3. Albahaca / Alfàbrega / Basil
+  albahaca: {
+    es: 'Albahaca',
+    ca: 'Alfàbrega',
+    en: 'Basil',
+    ar: 'ريحان'
+  },
+  alfabrega: {
+    es: 'Albahaca',
+    ca: 'Alfàbrega',
+    en: 'Basil',
+    ar: 'ريحان'
+  },
+  basil: {
+    es: 'Albahaca',
+    ca: 'Alfàbrega',
+    en: 'Basil',
+    ar: 'ريحان'
+  },
+  ريحان: {
+    es: 'Albahaca',
+    ca: 'Alfàbrega',
+    en: 'Basil',
+    ar: 'ريحان'
+  },
+
+  // 4. Hierbabuena / Herba-sana / Spearmint
+  hierbabuena: {
+    es: 'Hierbabuena',
+    ca: 'Herba-sana',
+    en: 'Spearmint',
+    ar: 'نعناع بلدي'
+  },
+  'herba-sana': {
+    es: 'Hierbabuena',
+    ca: 'Herba-sana',
+    en: 'Spearmint',
+    ar: 'نعناع بلدي'
+  },
+  spearmint: {
+    es: 'Hierbabuena',
+    ca: 'Herba-sana',
+    en: 'Spearmint',
+    ar: 'نعناع بلدي'
+  },
+  'نعناع بلدي': {
+    es: 'Hierbabuena',
+    ca: 'Herba-sana',
+    en: 'Spearmint',
+    ar: 'نعناع بلدي'
+  },
+
+  // 5. Margarita / Margarida / Daisy
+  margarita: {
+    es: 'Margarita',
+    ca: 'Margarida',
+    en: 'Daisy',
+    ar: 'أقحوان'
+  },
+  margarida: {
+    es: 'Margarita',
+    ca: 'Margarida',
+    en: 'Daisy',
+    ar: 'أقحوان'
+  },
+  daisy: {
+    es: 'Margarita',
+    ca: 'Margarida',
+    en: 'Daisy',
+    ar: 'أقحوان'
+  },
+  أقحوان: {
+    es: 'Margarita',
+    ca: 'Margarida',
+    en: 'Daisy',
+    ar: 'أقحوان'
+  },
+
+  // 6. Limonero / Llimoner / Lemon Tree
+  limonero: {
+    es: 'Limonero',
+    ca: 'Llimoner',
+    en: 'Lemon Tree',
+    ar: 'شجرة ليمون'
+  },
+  llimoner: {
+    es: 'Limonero',
+    ca: 'Llimoner',
+    en: 'Lemon Tree',
+    ar: 'شجرة ليمون'
+  },
+  'lemon tree': {
+    es: 'Limonero',
+    ca: 'Llimoner',
+    en: 'Lemon Tree',
+    ar: 'شجرة ليمون'
+  },
+  'شجرة ليمون': {
+    es: 'Limonero',
+    ca: 'Llimoner',
+    en: 'Lemon Tree',
+    ar: 'شجرة ليمون'
+  },
+
+  // 7. Lavanda / Espígol / Lavender
+  lavanda: {
+    es: 'Lavanda',
+    ca: 'Espígol',
+    en: 'Lavender',
+    ar: 'خزامى'
+  },
+  espigol: {
+    es: 'Lavanda',
+    ca: 'Espígol',
+    en: 'Lavender',
+    ar: 'خزامى'
+  },
+  lavender: {
+    es: 'Lavanda',
+    ca: 'Espígol',
+    en: 'Lavender',
+    ar: 'خزامى'
+  },
+  خزامى: {
+    es: 'Lavanda',
+    ca: 'Espígol',
+    en: 'Lavender',
+    ar: 'خزامى'
+  },
+
+  // 8. Poto / Potus / Pothos
+  poto: {
+    es: 'Poto',
+    ca: 'Potus',
+    en: 'Pothos',
+    ar: 'بوتس'
+  },
+  potus: {
+    es: 'Poto',
+    ca: 'Potus',
+    en: 'Pothos',
+    ar: 'بوتس'
+  },
+  'golden pothos': {
+    es: 'Poto',
+    ca: 'Potus',
+    en: 'Pothos',
+    ar: 'بوتس'
+  },
+  pothos: {
+    es: 'Poto',
+    ca: 'Potus',
+    en: 'Pothos',
+    ar: 'بوتس'
+  },
+
+  // 9. Geranio / Geraní / Geranium
+  geranio: {
+    es: 'Geranio',
+    ca: 'Geraní',
+    en: 'Geranium',
+    ar: 'جيرانيوم'
+  },
+  gerani: {
+    es: 'Geranio',
+    ca: 'Geraní',
+    en: 'Geranium',
+    ar: 'جيرانيوم'
+  },
+  geranium: {
+    es: 'Geranio',
+    ca: 'Geraní',
+    en: 'Geranium',
+    ar: 'جيرانيوم'
+  },
+
+  // 10. Aloe Vera
+  'aloe vera': {
+    es: 'Aloe Vera',
+    ca: 'Àloe Vera',
+    en: 'Aloe Vera',
+    ar: 'ألوفيرا'
+  },
+  aloe: {
+    es: 'Aloe Vera',
+    ca: 'Àloe Vera',
+    en: 'Aloe Vera',
+    ar: 'ألوفيرا'
+  },
+
+  // Otras especies habituales
   monstera: {
     es: 'Costilla de Adán (Monstera)',
     ca: 'Costella d’Adan (Monstera)',
     en: 'Swiss Cheese Plant (Monstera)',
     ar: 'نبتة القفص الصدري (مونستيرا)'
   },
-  'costilla de adan': {
-    es: 'Costilla de Adán',
-    ca: 'Costella d’Adan',
-    en: 'Swiss Cheese Plant',
-    ar: 'نبتة القفص الصدري'
-  },
-
-  // Pothos / Poto
-  poto: {
-    es: 'Poto',
-    ca: 'Potos',
-    en: 'Golden Pothos',
-    ar: 'نبات البوتس'
-  },
-  pothos: {
-    es: 'Poto',
-    ca: 'Potos',
-    en: 'Golden Pothos',
-    ar: 'نبات البوتس'
-  },
-
-  // Ficus
   ficus: {
     es: 'Ficus',
     ca: 'Ficus',
     en: 'Ficus',
     ar: 'فيكوس'
   },
-
-  // Sansevieria / Lengua de suegra / Snake Plant
-  sansevieria: {
-    es: 'Sansevieria (Lengua de suegra)',
-    ca: 'Sansevièria (Llengua de sogra)',
-    en: 'Snake Plant (Sansevieria)',
-    ar: 'نبات الثعبان (جلد النمر)'
-  },
-  'lengua de suegra': {
-    es: 'Lengua de suegra',
-    ca: 'Llengua de sogra',
-    en: 'Snake Plant',
-    ar: 'جلد النمر'
-  },
-
-  // Aloe Vera
-  'aloe vera': {
-    es: 'Aloe Vera',
-    ca: 'Àloe Vera',
-    en: 'Aloe Vera',
-    ar: 'ألوفيرا (الصبار الحقيقي)'
-  },
-  aloe: {
-    es: 'Aloe',
-    ca: 'Àloe',
-    en: 'Aloe',
-    ar: 'صبار الألوفيرا'
-  },
-
-  // Lavanda / Lavender
-  lavanda: {
-    es: 'Lavanda',
-    ca: 'Lavanda',
-    en: 'Lavender',
-    ar: 'الخزامى (لافندر)'
-  },
-  lavender: {
-    es: 'Lavanda',
-    ca: 'Lavanda',
-    en: 'Lavender',
-    ar: 'الخزامى (لافندر)'
-  },
-
-  // Romero / Rosemary
   romero: {
     es: 'Romero',
     ca: 'Romer',
     en: 'Rosemary',
-    ar: 'إكليل الجبل (روزماري)'
+    ar: 'إكليل الجبل'
   },
   rosemary: {
     es: 'Romero',
     ca: 'Romer',
     en: 'Rosemary',
-    ar: 'إكليل الجبل (روزماري)'
+    ar: 'إكليل الجبل'
   },
-
-  // Orquídea / Orchid
   orquidea: {
     es: 'Orquídea',
     ca: 'Orquídia',
     en: 'Orchid',
-    ar: 'أوركيد (سحلبية)'
+    ar: 'أوركيد'
   },
   orchid: {
     es: 'Orquídea',
     ca: 'Orquídia',
     en: 'Orchid',
-    ar: 'أوركيد (سحلبية)'
+    ar: 'أوركيد'
   },
-
-  // Suculenta / Succulent
-  suculenta: {
-    es: 'Suculenta',
-    ca: 'Suculenta',
-    en: 'Succulent',
-    ar: 'نبات عصاري'
-  },
-  succulent: {
-    es: 'Suculenta',
-    ca: 'Suculenta',
-    en: 'Succulent',
-    ar: 'نبات عصاري'
-  },
-
-  // Cactus
-  cactus: {
-    es: 'Cactus',
-    ca: 'Cactus',
-    en: 'Cactus',
-    ar: 'صبّار'
-  },
-
-  // Helecho / Fern
-  helecho: {
-    es: 'Helecho',
-    ca: 'Falguera',
-    en: 'Fern',
-    ar: 'سرخس'
-  },
-  fern: {
-    es: 'Helecho',
-    ca: 'Falguera',
-    en: 'Fern',
-    ar: 'سرخس'
-  },
-
-  // Rosa / Rose
   rosa: {
     es: 'Rosa',
     ca: 'Rosa',
@@ -197,26 +295,6 @@ const KNOWN_SPECIES_TRANSLATIONS: Record<string, Record<LanguageCode, string>> =
     ca: 'Rosa',
     en: 'Rose',
     ar: 'وردة'
-  },
-
-  // Espatifilo / Lirio de la paz / Peace Lily
-  espatifilo: {
-    es: 'Espatifilo (Lirio de la paz)',
-    ca: 'Espatifil·le (Lliri de la pau)',
-    en: 'Peace Lily',
-    ar: 'زنبق السلام'
-  },
-  'lirio de la paz': {
-    es: 'Lirio de la paz',
-    ca: 'Lliri de la pau',
-    en: 'Peace Lily',
-    ar: 'زنبق السلام'
-  },
-  'peace lily': {
-    es: 'Lirio de la paz',
-    ca: 'Lliri de la pau',
-    en: 'Peace Lily',
-    ar: 'زنبق السلام'
   }
 };
 
@@ -420,49 +498,23 @@ export function getLocalizedScientificName(
       : 'Especie botánica';
   }
 
-  // Nombres científicos populares con transcripción árabe o formatos localizados
-  const SCIENTIFIC_NAMES_LOCALIZED: Record<string, Record<LanguageCode, string>> = {
-    'helianthus annuus': {
-      es: 'Helianthus annuus',
-      ca: 'Helianthus annuus',
-      en: 'Helianthus annuus',
-      ar: 'هيليانثوس أنوس (Helianthus annuus)'
-    },
-    'monstera deliciosa': {
-      es: 'Monstera deliciosa',
-      ca: 'Monstera deliciosa',
-      en: 'Monstera deliciosa',
-      ar: 'مونستيرا ديليسيوسا (Monstera deliciosa)'
-    },
-    'epipremnum aureum': {
-      es: 'Epipremnum aureum',
-      ca: 'Epipremnum aureum',
-      en: 'Epipremnum aureum',
-      ar: 'إبيبرمنوم أوريوم (Epipremnum aureum)'
-    },
-    'spathiphyllum wallisii': {
-      es: 'Spathiphyllum wallisii',
-      ca: 'Spathiphyllum wallisii',
-      en: 'Spathiphyllum wallisii',
-      ar: 'سباثيفيلوم واليسي (Spathiphyllum wallisii)'
-    },
-    'sansevieria trifasciata': {
-      es: 'Sansevieria trifasciata',
-      ca: 'Sansevieria trifasciata',
-      en: 'Sansevieria trifasciata',
-      ar: 'سانسيفيريا تريفاسياتا (Sansevieria trifasciata)'
-    },
-    'ficus elastica': {
-      es: 'Ficus elastica',
-      ca: 'Ficus elastica',
-      en: 'Ficus elastica',
-      ar: 'فيكوس إلاستيكا (Ficus elastica)'
-    }
+  // Los nombres científicos botánicos permanecen estrictamente en su forma latina original en todos los idiomas.
+  const CANONICAL_SCIENTIFIC_NAMES: Record<string, string> = {
+    'helianthus annuus': 'Helianthus annuus',
+    cactaceae: 'Cactaceae',
+    'ocimum basilicum': 'Ocimum basilicum',
+    'mentha spicata': 'Mentha spicata',
+    'bellis perennis': 'Bellis perennis',
+    'citrus x limon': 'Citrus × limon',
+    'citrus × limon': 'Citrus × limon',
+    'lavandula angustifolia': 'Lavandula angustifolia',
+    'epipremnum aureum': 'Epipremnum aureum',
+    pelargonium: 'Pelargonium',
+    'aloe vera': 'Aloe vera'
   };
 
-  const directMatch = SCIENTIFIC_NAMES_LOCALIZED[norm];
-  if (directMatch && directMatch[language]) {
-    return directMatch[language];
+  if (CANONICAL_SCIENTIFIC_NAMES[norm]) {
+    return CANONICAL_SCIENTIFIC_NAMES[norm];
   }
 
   return scientificName;

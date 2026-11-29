@@ -314,7 +314,7 @@ export const IdealConditionsView: React.FC<IdealConditionsViewProps> = ({
                 <option value="">{t('watering.selectFromHistory')}</option>
                 {recentScans.map((s) => (
                   <option key={s.id} value={s.name}>
-                    {getLocalizedSpeciesName(s.name, t)}
+                    {getLocalizedSpeciesName(s.name, t, language)}
                   </option>
                 ))}
               </select>
